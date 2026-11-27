@@ -61,7 +61,7 @@
 </nav>
 
 <main class="workspace">
-  <section class="pane editor-pane chrome">
+  <section class="pane editor-pane chrome" id="editorPane">
     <div class="pane-head">
       <span class="pane-title"><span class="dot"></span>Markdown</span>
       <span class="stats" id="stats"></span>
@@ -69,7 +69,11 @@
     <textarea id="editor" spellcheck="false" aria-label="Markdown input"></textarea>
   </section>
 
-  <section class="pane preview-pane">
+  <div class="splitter chrome" id="splitter" role="separator" aria-orientation="vertical"
+       aria-label="Resize editor and preview" aria-valuemin="0" aria-valuemax="100" tabindex="0"
+       title="Drag to resize · double-click to reset"></div>
+
+  <section class="pane preview-pane" id="previewPane">
     <div class="pane-head chrome">
       <span class="pane-title"><span class="dot"></span>Preview</span>
       <div class="head-controls">
