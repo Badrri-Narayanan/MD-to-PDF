@@ -11,6 +11,7 @@ import { createToast } from './ui/toast.js';
 import { initTheme } from './ui/theme.js';
 import { initImport } from './ui/importer.js';
 import { initPlayer } from './ui/player.js';
+import { initSplitter } from './ui/splitter.js';
 import SAMPLE from './sample.md?raw';
 
 const RENDER_DEBOUNCE_MS = 120;
@@ -131,6 +132,13 @@ document.addEventListener('keydown', e => {
 });
 
 initTheme({ button: $('themeBtn'), store });
+initSplitter({
+  handle: $('splitter'),
+  workspace: document.querySelector('.workspace'),
+  editorPane: $('editorPane'),
+  previewPane: $('previewPane'),
+  store,
+});
 editor.value = store.get('content') ?? SAMPLE;
 fontSel.value = store.get('font') || 'serif';
 pageSel.value = store.get('page') || 'A4';

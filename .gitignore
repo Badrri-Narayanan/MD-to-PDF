@@ -3,3 +3,6 @@ dist/
 .DS_Store
 .playwright-mcp/
 hook-debug.log
+
+# Local design notes
+docs/superpowers/

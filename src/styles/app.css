@@ -140,9 +140,24 @@ select {
 
 .workspace {
   flex: 1; min-height: 0;
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, var(--editor-fr, 1000fr)) 16px minmax(0, var(--preview-fr, 1150fr));
   padding: 0 16px 16px;
 }
+.splitter {
+  position: relative; cursor: col-resize; touch-action: none; border-radius: 8px;
+}
+.splitter::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 4px; height: 48px;
+  transform: translate(-50%, -50%); border-radius: 4px; background: var(--border);
+  transition: background .15s, height .15s;
+}
+.splitter:hover::after, .splitter:focus-visible::after, body.resizing .splitter::after {
+  background: var(--accent-1); height: 72px;
+}
+.splitter:focus-visible { outline: 2px solid var(--accent-1); outline-offset: -2px; }
+body.resizing { cursor: col-resize; user-select: none; }
+body.resizing .preview-scroll, body.resizing #editor { pointer-events: none; }
 .pane {
   position: relative; min-height: 0;
   display: flex; flex-direction: column;
@@ -255,6 +270,7 @@ body.dragging .drop-overlay { display: grid; }
 @media (max-width: 860px) {
   .tabs { display: flex; }
   .workspace { grid-template-columns: minmax(0, 1fr); }
+  .splitter { display: none; }
   body[data-view="edit"] .preview-pane, body[data-view="preview"] .editor-pane { display: none; }
   .paper { padding: 32px 24px; }
   .preview-scroll { padding: 16px 12px 100px; }
