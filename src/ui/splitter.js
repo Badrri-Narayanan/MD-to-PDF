@@ -9,6 +9,8 @@ export function initSplitter({ handle, workspace, editorPane, previewPane, store
   const trackWidth = () => editorPane.getBoundingClientRect().width + previewPane.getBoundingClientRect().width;
 
   function apply(next) {
+    // Hidden in single-pane views and the phone layout: keep the split for when it comes back
+    if (!handle.offsetWidth) return;
     fraction = clampFraction(next, trackWidth());
     // fr values summing to less than 1 would not fill the row, so scale them up.
     workspace.style.setProperty('--editor-fr', `${fraction * 1000}fr`);
@@ -53,4 +55,6 @@ export function initSplitter({ handle, workspace, editorPane, previewPane, store
   // Re-clamp when the window shrinks so a saved split can't squeeze a pane below its minimum.
   window.addEventListener('resize', () => apply(fraction));
   apply(fraction);
+
+  return { refresh: () => apply(fraction) };
 }

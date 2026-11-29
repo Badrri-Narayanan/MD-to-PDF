@@ -5,7 +5,7 @@ import { startButtonPosition } from '../lib/start-button.js';
  * Shows a "read from here" button beside the block under the pointer (or the
  * tapped block on touch screens) and calls onStart with that block's index.
  */
-export function initStartHere({ button, container, preview, onStart }) {
+export function initStartHere({ button, container, preview, onStart, getZoom = () => 1 }) {
   let blocks = null;
   let targetIndex = -1;
 
@@ -23,13 +23,15 @@ export function initStartHere({ button, container, preview, onStart }) {
     if (index === targetIndex && !button.hidden) return;
 
     const block = blocks[index].el;
+    // Rects include the preview's zoom; computed styles don't, so scale those to match
+    const zoom = getZoom();
     const { top, left } = startButtonPosition({
       blockRect: block.getBoundingClientRect(),
-      contentLeft: preview.getBoundingClientRect().left + parseFloat(getComputedStyle(preview).paddingLeft),
+      contentLeft: preview.getBoundingClientRect().left + parseFloat(getComputedStyle(preview).paddingLeft) * zoom,
       containerRect: container.getBoundingClientRect(),
       scrollTop: container.scrollTop,
       scrollLeft: container.scrollLeft,
-      lineHeight: parseFloat(getComputedStyle(block).lineHeight),
+      lineHeight: parseFloat(getComputedStyle(block).lineHeight) * zoom,
       size: button.offsetWidth || 28,
     });
     button.style.top = `${top}px`;

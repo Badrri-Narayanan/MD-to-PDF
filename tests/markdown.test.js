@@ -53,4 +53,16 @@ describe('renderMarkdown', () => {
     expect(ext.rel).toBe('noopener');
     expect(local.hasAttribute('target')).toBe(false);
   });
+
+  it('tags each top-level block with the editor line it starts on', () => {
+    const doc = render('# Title\n\nPara one\nstill para\n\n- a\n- b\n\n```js\nx\n```\n');
+    expect([...doc.children].map(el => [el.tagName, el.dataset.line])).toEqual([
+      ['H1', '0'], ['P', '2'], ['UL', '5'], ['PRE', '8'],
+    ]);
+  });
+
+  it('keeps reference links working when blocks are rendered separately', () => {
+    const doc = render('See [docs][d].\n\n[d]: https://example.com\n');
+    expect(doc.querySelector('a').getAttribute('href')).toBe('https://example.com');
+  });
 });

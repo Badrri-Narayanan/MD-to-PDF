@@ -1,13 +1,8 @@
-const PAGE_WIDTH_MM = { A4: 210, Letter: 215.9 };
-const MARGIN_MM = { vertical: 16, horizontal: 15 };
-const MM_PER_INCH = 25.4;
-const CSS_PX_PER_INCH = 96;
+import { MARGIN_MM, pageMetrics } from './page.js';
 
 /** Width of the printable area in CSS px, so the PDF wraps lines like a real page. */
 export function contentWidthPx(pageSize) {
-  const pageWidth = PAGE_WIDTH_MM[pageSize];
-  if (!pageWidth) throw new Error(`Unknown page size: ${pageSize}`);
-  return ((pageWidth - 2 * MARGIN_MM.horizontal) / MM_PER_INCH) * CSS_PX_PER_INCH;
+  return pageMetrics(pageSize).contentWidth;
 }
 
 export function pdfOptions({ fileName, pageSize }) {

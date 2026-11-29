@@ -60,15 +60,25 @@ export function createReader({
     onChange(snapshot());
   }
 
-  /** Starts reading at the given block. Returns false when there is nothing to read. */
-  function playFrom(start) {
-    blocks = getBlocks();
-    if (!blocks.length) return false;
+  /** Starts speaking `blocks` at position `start`, cancelling whatever was playing. */
+  function speakFrom(start) {
     const token = ++session;
     synth.cancel();
     index = Math.min(Math.max(start, 0), blocks.length - 1);
     setState('playing');
     schedule(() => speakCurrent(token));
+  }
+
+  /**
+   * Starts reading at the given block, up to (not including) block `end` when given,
+   * e.g. to read a single section. Returns false when there is nothing to read.
+   */
+  function playFrom(start, end) {
+    const all = getBlocks();
+    if (!all.length) return false;
+    const first = Math.min(Math.max(start, 0), all.length - 1);
+    blocks = end === undefined ? all : all.slice(first, Math.max(end, first + 1));
+    speakFrom(end === undefined ? first : 0);
     return true;
   }
 
@@ -96,7 +106,7 @@ export function createReader({
 
   /** Re-speaks the current block, e.g. after the voice or speed changed. */
   function restart() {
-    if (state !== 'idle') playFrom(index);
+    if (state !== 'idle') speakFrom(index);
   }
 
   /** Jumps by `offset` blocks and keeps reading, even if paused. Returns false when idle. */
@@ -108,7 +118,8 @@ export function createReader({
       onFinish();
       return true;
     }
-    return playFrom(target);
+    speakFrom(target);
+    return true;
   }
 
   return {

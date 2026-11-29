@@ -4,7 +4,7 @@ import { pickVoice, sortVoices } from '../lib/voices.js';
 import { initStartHere } from './start-here.js';
 
 /** Read-aloud player. Returns the reader, or null when the browser has no speech synthesis. */
-export function initPlayer({ elements, preview, previewScroll, store, toast }) {
+export function initPlayer({ elements, preview, previewScroll, store, toast, getZoom }) {
   const { player, playBtn, prevBtn, nextBtn, stopBtn, startHereBtn, label, progressBar, voiceSel, rateSel } = elements;
   const synth = window.speechSynthesis;
 
@@ -89,6 +89,7 @@ export function initPlayer({ elements, preview, previewScroll, store, toast }) {
     container: previewScroll,
     preview,
     onStart: index => reader.playFrom(index),
+    getZoom,
   });
   addEventListener('beforeunload', () => synth.cancel());
 

@@ -94,6 +94,27 @@ describe('createReader', () => {
     expect(synth.last.text).toBe('Two');
   });
 
+  it('stops at the given end block when reading a section', () => {
+    reader.playFrom(0, 2);
+    synth.last.onend();
+    expect(synth.last.text).toBe('Two');
+    synth.last.onend();
+    expect(reader.state).toBe('idle');
+    expect(onFinish).toHaveBeenCalledOnce();
+  });
+
+  it('reports the section length as the total while reading a section', () => {
+    reader.playFrom(1, 3);
+    expect(changes.at(-1)).toEqual({ state: 'playing', index: 0, total: 2 });
+  });
+
+  it('keeps the section end when skipping', () => {
+    reader.playFrom(0, 2);
+    reader.skip(1);
+    reader.skip(1);
+    expect(reader.state).toBe('idle');
+  });
+
   it('clamps the start index', () => {
     reader.playFrom(99);
     expect(synth.last.text).toBe('Three');
