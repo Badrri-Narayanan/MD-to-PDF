@@ -7,26 +7,54 @@ import { formatStats } from './lib/stats.js';
 import { createStore } from './lib/storage.js';
 import { stripMarkdownExtension, toPdfBaseName } from './lib/files.js';
 import { exportPdf, printDocument } from './lib/pdf.js';
+import { pageMetrics } from './lib/page.js';
 import { createToast } from './ui/toast.js';
-import { initTheme } from './ui/theme.js';
+import { applyTheme } from './ui/theme.js';
 import { initImport } from './ui/importer.js';
 import { initPlayer } from './ui/player.js';
 import { initSplitter } from './ui/splitter.js';
+import { initSettings } from './ui/settings.js';
+import { initZoom } from './ui/zoom.js';
+import { initPageGuides } from './ui/page-guides.js';
+import { initOutline } from './ui/outline.js';
+import { initScrollSync } from './ui/scroll-sync.js';
 import SAMPLE from './sample.md?raw';
 
 const RENDER_DEBOUNCE_MS = 120;
+const DOC_STYLES = ['classic', 'github', 'academic', 'minimal'];
+const LAYOUT_KEYS = { Digit1: 'split', Digit2: 'editor', Digit3: 'preview' };
 
 const $ = id => document.getElementById(id);
 const editor = $('editor');
 const preview = $('preview');
+const previewScroll = $('previewScroll');
+const paperWrap = $('paperWrap');
 const fileNameInput = $('fileName');
-const fontSel = $('fontSel');
-const pageSel = $('pageSel');
 const downloadBtn = $('downloadBtn');
+const phoneLayout = matchMedia('(max-width: 860px)');
 
 const store = createStore('md2pdf.');
 const toast = createToast($('toast'));
 const pageStyle = document.head.appendChild(document.createElement('style'));
+
+let pageSize = 'A4';
+const getPage = () => pageMetrics(pageSize);
+let scrollSync = null; // created below; zoom reports changes from its first layout pass
+
+const zoom = initZoom({
+  wrapper: paperWrap,
+  scroll: previewScroll,
+  controls: {
+    outBtn: $('zoomOutBtn'),
+    inBtn: $('zoomInBtn'),
+    levelBtn: $('zoomLevel'),
+    fitWidthBtn: $('fitWidthBtn'),
+    fitPageBtn: $('fitPageBtn'),
+  },
+  store,
+  getPage,
+  onZoom: () => scrollSync?.refresh(),
+});
 
 const reader = initPlayer({
   elements: {
@@ -42,9 +70,48 @@ const reader = initPlayer({
     rateSel: $('rateSel'),
   },
   preview,
-  previewScroll: $('previewScroll'),
+  previewScroll,
   store,
   toast,
+  getZoom: () => zoom.factor,
+});
+
+const pageCount = $('pageCount');
+const guides = initPageGuides({
+  preview,
+  overlay: $('pageGuides'),
+  getPage,
+  isFluid: () => phoneLayout.matches,
+  onCount: count => {
+    pageCount.textContent = count ? `${count} ${count === 1 ? 'page' : 'pages'}` : '';
+  },
+});
+
+const splitter = initSplitter({
+  handle: $('splitter'),
+  workspace: document.querySelector('.workspace'),
+  editorPane: $('editorPane'),
+  previewPane: $('previewPane'),
+  store,
+});
+
+const settingsState = { layout: 'split', sync: 'on' };
+scrollSync = initScrollSync({
+  editor,
+  preview,
+  scroll: previewScroll,
+  isEditorVisible: () => settingsState.layout === 'split' && !phoneLayout.matches,
+  isSyncOn: () => settingsState.sync === 'on',
+});
+
+initOutline({
+  panel: $('outline'),
+  list: $('outlineList'),
+  toggle: $('outlineBtn'),
+  preview,
+  scroll: previewScroll,
+  store,
+  onReadSection: reader && ((start, end) => reader.playFrom(start, end)),
 });
 
 function render() {
@@ -68,18 +135,61 @@ editor.addEventListener('keydown', e => {
   editor.dispatchEvent(new Event('input'));
 });
 
-function applyFont() {
-  preview.classList.toggle('sans', fontSel.value === 'sans');
-  store.set('font', fontSel.value);
+function applySetting(name, value) {
+  settingsState[name] = value;
+  switch (name) {
+    case 'layout':
+      document.body.dataset.layout = value;
+      splitter.refresh();
+      zoom.refresh();
+      guides.refresh();
+      scrollSync.refresh();
+      break;
+    case 'docStyle':
+      DOC_STYLES.forEach(style => preview.classList.toggle(`style-${style}`, style === value));
+      break;
+    case 'docFont':
+      preview.classList.toggle('serif', value === 'serif');
+      preview.classList.toggle('sans', value === 'sans');
+      break;
+    case 'page': {
+      pageSize = value;
+      pageStyle.textContent = `@page { size: ${value}; }`;
+      const page = getPage();
+      paperWrap.style.setProperty('--page-w', `${page.width}px`);
+      paperWrap.style.setProperty('--margin-x', `${page.marginX}px`);
+      paperWrap.style.setProperty('--margin-y', `${page.marginY}px`);
+      zoom.refresh();
+      guides.refresh();
+      break;
+    }
+    case 'theme':
+      applyTheme(value);
+      break;
+    case 'sync':
+      if (value === 'on') scrollSync.refresh();
+      break;
+    case 'breaks':
+      guides.setEnabled(value === 'on');
+      break;
+  }
 }
 
-function applyPageSize() {
-  pageStyle.textContent = `@page { size: ${pageSel.value}; }`;
-  store.set('page', pageSel.value);
-}
-
-fontSel.addEventListener('change', applyFont);
-pageSel.addEventListener('change', applyPageSize);
+const settings = initSettings({
+  button: $('settingsBtn'),
+  panel: $('settingsPanel'),
+  store,
+  defaults: {
+    layout: 'split',
+    docStyle: 'classic',
+    docFont: 'auto',
+    page: 'A4',
+    theme: 'system',
+    sync: 'on',
+    breaks: 'on',
+  },
+  onChange: applySetting,
+});
 
 document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => {
   document.body.dataset.view = tab.dataset.view;
@@ -105,7 +215,7 @@ async function downloadPdf() {
   downloadBtn.disabled = true;
   downloadBtn.innerHTML = '<span class="spinner"></span><span class="label">Generating…</span>';
   try {
-    await exportPdf(preview, { fileName, pageSize: pageSel.value });
+    await exportPdf(preview, { fileName, pageSize });
     toast(`Downloaded ${fileName}.pdf`);
   } catch (err) {
     console.error(err);
@@ -120,6 +230,12 @@ downloadBtn.addEventListener('click', downloadPdf);
 $('printBtn').addEventListener('click', () => printDocument(toPdfBaseName(fileNameInput.value)));
 
 document.addEventListener('keydown', e => {
+  // Alt/⌥ + 1-3 switch views; e.code because ⌥+digit types a symbol on macOS
+  if (e.altKey && !e.metaKey && !e.ctrlKey && LAYOUT_KEYS[e.code]) {
+    e.preventDefault();
+    settings.set('layout', LAYOUT_KEYS[e.code]);
+    return;
+  }
   if (!(e.metaKey || e.ctrlKey)) return;
   const key = e.key.toLowerCase();
   if (key === 's') {
@@ -131,17 +247,10 @@ document.addEventListener('keydown', e => {
   }
 });
 
-initTheme({ button: $('themeBtn'), store });
-initSplitter({
-  handle: $('splitter'),
-  workspace: document.querySelector('.workspace'),
-  editorPane: $('editorPane'),
-  previewPane: $('previewPane'),
-  store,
+phoneLayout.addEventListener('change', () => {
+  guides.refresh();
+  scrollSync.refresh();
 });
+
 editor.value = store.get('content') ?? SAMPLE;
-fontSel.value = store.get('font') || 'serif';
-pageSel.value = store.get('page') || 'A4';
-applyFont();
-applyPageSize();
 render();

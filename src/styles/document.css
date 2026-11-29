@@ -1,6 +1,6 @@
-/* Document styles: shared by the preview, the downloaded PDF and print. */
+/* Document styles: shared by the preview, the downloaded PDF and print.
+   The base rules are the Classic style; .style-* classes restyle on top of them. */
 .doc { font: 11.5pt/1.65 "Source Serif 4", Georgia, serif; }
-.doc.sans { font-family: "Inter", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 10.5pt; }
 .doc h1, .doc h2, .doc h3, .doc h4, .doc h5, .doc h6 {
   font-family: "Inter", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
   line-height: 1.25; margin: 1.5em 0 .5em; letter-spacing: -.01em;
@@ -42,3 +42,66 @@
   box-shadow: 0 0 0 4px rgba(124, 92, 255, .13);
   border-radius: 3px;
 }
+
+/* GitHub: the familiar README look */
+.doc.style-github { font: 10.5pt/1.6 -apple-system, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; color: #1f2328; }
+.doc.style-github h1, .doc.style-github h2, .doc.style-github h3, .doc.style-github h4 {
+  font-family: inherit; font-weight: 600; letter-spacing: 0;
+}
+.doc.style-github h1 { font-size: 2em; border-bottom: 1px solid #d1d9e0; }
+.doc.style-github h2 { border-bottom: 1px solid #d1d9e0; }
+.doc.style-github a { color: #0969da; }
+.doc.style-github code { background: rgba(129, 139, 152, .15); color: inherit; border-radius: 6px; }
+.doc.style-github pre { background: #f6f8fa; border: 0; border-radius: 6px; }
+.doc.style-github pre code { background: none; }
+.doc.style-github blockquote { color: #59636e; background: none; border-left: .25em solid #d1d9e0; border-radius: 0; padding: 0 1em; }
+.doc.style-github th, .doc.style-github td { border-color: #d1d9e0; }
+.doc.style-github th { background: #f6f8fa; font-family: inherit; }
+.doc.style-github tr:nth-child(even) td { background: #f6f8fa; }
+.doc.style-github hr { border-top: 4px solid #d1d9e0; }
+.doc.style-github input[type=checkbox] { accent-color: #0969da; }
+
+/* Academic: paper-like, justified, numbered sections, booktabs tables */
+.doc.style-academic { font: 11.5pt/1.55 "Source Serif 4", Georgia, serif; color: #111; text-align: justify; hyphens: auto; counter-reset: h2; }
+.doc.style-academic h1, .doc.style-academic h2, .doc.style-academic h3, .doc.style-academic h4 {
+  font-family: inherit; text-align: left; letter-spacing: 0; border: 0; padding-bottom: 0;
+}
+.doc.style-academic h1 { font-size: 1.8em; font-weight: 600; text-align: center; margin-bottom: 1.2em; }
+.doc.style-academic h2 { font-size: 1.3em; font-weight: 600; counter-reset: h3; counter-increment: h2; }
+.doc.style-academic h3 { font-size: 1.1em; font-weight: 600; font-style: italic; counter-increment: h3; }
+.doc.style-academic h2::before { content: counter(h2) ". "; }
+.doc.style-academic h3::before { content: counter(h2) "." counter(h3) " "; }
+.doc.style-academic a { color: #1a3d7c; text-decoration: none; }
+.doc.style-academic code { background: #f3f3f3; color: #222; }
+.doc.style-academic pre { background: #fafafa; border-color: #ddd; border-radius: 2px; text-align: left; }
+.doc.style-academic pre code { background: none; }
+.doc.style-academic blockquote { font-style: italic; color: #333; background: none; border: 0; margin: 1.2em 2.5em; padding: 0; }
+.doc.style-academic table { margin: 1.4em auto; border-top: 1.5px solid #111; border-bottom: 1.5px solid #111; }
+.doc.style-academic th, .doc.style-academic td { border: 0; }
+.doc.style-academic th { background: none; font-family: inherit; border-bottom: 1px solid #111; }
+.doc.style-academic tr:nth-child(even) td { background: none; }
+.doc.style-academic hr { border: 0; margin: 2em 0; text-align: center; }
+.doc.style-academic hr::after { content: "⁂"; color: #555; }
+.doc.style-academic input[type=checkbox] { accent-color: #1a3d7c; }
+
+/* Minimal: lots of air, almost no ornament */
+.doc.style-minimal { font: 10.5pt/1.75 "Inter", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: #27272a; }
+.doc.style-minimal h1, .doc.style-minimal h2, .doc.style-minimal h3, .doc.style-minimal h4 {
+  font-weight: 600; letter-spacing: -.02em; border: 0; padding-bottom: 0; color: #09090b;
+}
+.doc.style-minimal h1 { font-size: 1.9em; margin-bottom: .8em; }
+.doc.style-minimal h2 { font-size: 1.35em; margin-top: 2em; }
+.doc.style-minimal a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.doc.style-minimal code { background: #f4f4f5; color: #18181b; }
+.doc.style-minimal pre { background: #fafafa; border: 0; }
+.doc.style-minimal pre code { background: none; }
+.doc.style-minimal blockquote { color: #52525b; background: none; border-left: 2px solid #e4e4e7; border-radius: 0; }
+.doc.style-minimal th, .doc.style-minimal td { border: 0; border-bottom: 1px solid #ececec; padding-left: 0; }
+.doc.style-minimal th { background: none; font-family: inherit; color: #09090b; }
+.doc.style-minimal tr:nth-child(even) td { background: none; }
+.doc.style-minimal hr { border-top-color: #ececec; margin: 3em 0; }
+.doc.style-minimal input[type=checkbox] { accent-color: #18181b; }
+
+/* Font setting: overrides the style's body font (Auto leaves it alone) */
+.doc.serif { font-family: "Source Serif 4", Georgia, serif; font-size: 11.5pt; }
+.doc.sans { font-family: "Inter", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 10.5pt; }
