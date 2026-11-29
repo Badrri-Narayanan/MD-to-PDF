@@ -17,10 +17,9 @@ export function initStartHere({ button, container, preview, onStart }) {
   function showFor(node) {
     blocks ??= collectBlocks(preview);
     const index = indexOfBlock(blocks, node);
-    if (index < 0) {
-      hide();
-      return;
-    }
+    // Page margins and gaps between blocks aren't blocks. Keep the button where it is,
+    // or it vanishes as the pointer crosses the margin on the way to clicking it.
+    if (index < 0) return;
     if (index === targetIndex && !button.hidden) return;
 
     const block = blocks[index].el;
