@@ -31,3 +31,16 @@ test('nothing is requested from another origin', async ({ page, baseURL }) => {
   const foreign = requests.filter(url => !url.startsWith(baseURL) && !/^(data|blob):/.test(url));
   expect(foreign).toEqual([]);
 });
+
+test('a footer from front matter appears in print and in the image PDF', async ({ page }) => {
+  const body = Array.from({ length: 12 }, (_, i) => `## S${i}\n\n${'Words and more words. '.repeat(40)}`).join('\n\n');
+  await openApp(page, `---\ntitle: Footer test\nfooter: "Page {page} of {pages}"\n---\n# Doc\n\n${body}`);
+  const printed = await readPdf(await printPdf(page));
+  expect(printed.numPages).toBeGreaterThan(1);
+  expect(printed.pages[1]).toContain(`Page 2 of ${printed.numPages}`);
+
+  const file = await download(page, () => page.locator('#downloadBtn').click());
+  const image = await readPdf(file.path);
+  expect(image.pages[0]).toContain(`Page 1 of ${image.numPages}`);
+  expect(image.info.Title).toBe('Footer test');
+});

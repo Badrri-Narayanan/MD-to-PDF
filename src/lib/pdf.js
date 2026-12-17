@@ -1,4 +1,5 @@
 import { AVOID_SPLIT, MARGIN_MM, pageMetrics } from './page.js';
+import { formatRunning } from './running.js';
 
 /** Width of the printable area in CSS px, so the PDF wraps lines like a real page. */
 export function contentWidthPx(pageSize) {
@@ -32,13 +33,70 @@ export function createPdfSource(preview, pageSize) {
   return source;
 }
 
-/** Renders the preview to a PDF and downloads it. The library is loaded on first use. */
-export async function exportPdf(preview, { fileName, pageSize }) {
+const RUNNING_FONT_PT = 8.5;
+const RUNNING_GREY = 107;
+
+/** Text as a PNG, for header/footer text that jsPDF's built-in fonts can't draw (non-Latin-1). */
+function textImage(text) {
+  const scale = 4;
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  const font = `${RUNNING_FONT_PT * scale * 96 / 72}px "Inter Variable", -apple-system, "Segoe UI", sans-serif`;
+  ctx.font = font;
+  canvas.width = Math.ceil(ctx.measureText(text).width) + 2;
+  canvas.height = Math.ceil(RUNNING_FONT_PT * scale * 96 / 72 * 1.4);
+  ctx.font = font;
+  ctx.fillStyle = `rgb(${RUNNING_GREY},${RUNNING_GREY + 7},${RUNNING_GREY + 21})`;
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, 1, canvas.height / 2);
+  return { url: canvas.toDataURL('image/png'), widthPx: canvas.width / scale, heightPx: canvas.height / scale };
+}
+
+/** Draws the header and footer on every page of a jsPDF document, and sets its metadata. */
+export function stampRunning(pdf, { running, vars }) {
+  pdf.setProperties({ title: vars.title || '', author: vars.author || '', creator: 'Markdown to PDF' });
+  if (!running) return;
+  const pages = pdf.internal.getNumberOfPages();
+  const width = pdf.internal.pageSize.getWidth();
+  const height = pdf.internal.pageSize.getHeight();
+  const mmPerPx = 25.4 / 96;
+  const draw = (text, y) => {
+    if (!text) return;
+    if (/[^\x20-\x7e\xa0-\xff]/.test(text)) {
+      const img = textImage(text);
+      const w = img.widthPx * mmPerPx;
+      const h = img.heightPx * mmPerPx;
+      pdf.addImage(img.url, 'PNG', (width - w) / 2, y - h / 2, w, h);
+    } else {
+      pdf.text(text, width / 2, y, { align: 'center', baseline: 'middle' });
+    }
+  };
+  pdf.setFontSize(RUNNING_FONT_PT);
+  pdf.setTextColor(RUNNING_GREY, RUNNING_GREY + 7, RUNNING_GREY + 21);
+  for (let page = 1; page <= pages; page++) {
+    if (running.skipFirst && page === 1) continue;
+    pdf.setPage(page);
+    const pageVars = { ...vars, page, pages };
+    draw(running.header && formatRunning(running.header, pageVars), MARGIN_MM.vertical / 2);
+    draw(running.footer && formatRunning(running.footer, pageVars), height - MARGIN_MM.vertical / 2);
+  }
+}
+
+/**
+ * Renders the preview to a PDF and downloads it. The library is loaded on first use.
+ * `prepare(source)` may adjust the copy that is rendered (e.g. turn diagrams into images).
+ */
+export async function exportPdf(preview, { fileName, pageSize, running = null, vars = {}, prepare }) {
   const { default: html2pdf } = await import('html2pdf.js');
   await document.fonts?.ready;
+  const source = createPdfSource(preview, pageSize);
+  await prepare?.(source);
   await html2pdf()
     .set(pdfOptions({ fileName, pageSize }))
-    .from(createPdfSource(preview, pageSize))
+    .from(source)
+    .toPdf()
+    .get('pdf')
+    .then(pdf => stampRunning(pdf, { running, vars }))
     .save();
 }
 

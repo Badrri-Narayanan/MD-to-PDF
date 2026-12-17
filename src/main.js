@@ -31,6 +31,7 @@ import { blocksToHtml } from './lib/markdown.js';
 import { parseDocument } from './lib/document.js';
 import { documentOverrides } from './lib/doc-settings.js';
 import { tocDepth } from './lib/toc.js';
+import { pageCss, runningFromMeta } from './lib/running.js';
 import { createDocLinks } from './ui/doc-links.js';
 import SAMPLE from './sample.md?raw';
 
@@ -135,10 +136,23 @@ initOutline({
 
 let library = null; // created below, once the stored documents are loaded
 
+/** Values for header/footer templates. */
+const runningVars = () => ({
+  title: currentMeta.title ?? library?.current.title ?? fileNameInput.value,
+  author: currentMeta.author ?? '',
+  date: currentMeta.date ?? '',
+});
+
+function updatePageCss() {
+  const css = pageCss(pageSize, runningFromMeta(currentMeta), runningVars());
+  if (pageStyle.textContent !== css) pageStyle.textContent = css;
+}
+
 function render() {
   const doc = parseDocument(editor.value);
   currentMeta = doc.meta;
   setOverrides(documentOverrides(doc.meta));
+  updatePageCss();
   previewDoc.update(doc.blocks);
   reader?.resync();
   $('stats').textContent = formatStats(editor.value);
@@ -214,7 +228,7 @@ function applyEffective(name) {
       break;
     case 'page': {
       pageSize = value;
-      pageStyle.textContent = `@page { size: ${value}; }`;
+      updatePageCss();
       const page = getPage();
       paperWrap.style.setProperty('--page-w', `${page.width}px`);
       paperWrap.style.setProperty('--margin-x', `${page.marginX}px`);
@@ -276,8 +290,13 @@ async function downloadPdf() {
   downloadBtn.disabled = true;
   downloadBtn.innerHTML = '<span class="spinner"></span><span class="label">Generating…</span>';
   try {
-    await exportPdf(preview, { fileName, pageSize });
-    toast(`Downloaded ${fileName}.pdf`);
+    await exportPdf(preview, { fileName, pageSize, running: runningFromMeta(currentMeta), vars: runningVars() });
+    if (store.get('imagePdfHint')) {
+      toast(`Downloaded ${fileName}.pdf`);
+    } else {
+      store.set('imagePdfHint', 'shown');
+      toast(`Downloaded ${fileName}.pdf. Its text isn't selectable; use Print → Save as PDF for that.`, { duration: 7000 });
+    }
   } catch (err) {
     console.error(err);
     toast('Could not generate the PDF. Try Print instead.');
