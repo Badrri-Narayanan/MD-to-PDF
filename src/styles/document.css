@@ -37,6 +37,8 @@
 .doc li:has(> input[type=checkbox]) { list-style: none; margin-left: -1.3em; }
 .doc input[type=checkbox] { accent-color: #7c5cff; }
 .doc .page-break, .doc .html2pdf__page-break { break-after: page; page-break-after: always; height: 0; }
+.doc figure.diagram.speaking .diagram-render { outline: 4px solid rgba(124, 92, 255, .18); border-radius: 4px; }
+@media print { .doc .diagram-error, .doc figure.diagram.stale .diagram-render { display: none; } }
 .doc .speaking {
   background: rgba(124, 92, 255, .13);
   box-shadow: 0 0 0 4px rgba(124, 92, 255, .13);
@@ -95,6 +97,27 @@
 .doc .toc-l2 { padding-left: 1.2em; }
 .doc .toc-l3 { padding-left: 2.4em; font-size: .95em; }
 .doc .toc-l4, .doc .toc-l5, .doc .toc-l6 { padding-left: 3.6em; font-size: .92em; }
+
+/* Diagrams and charts (```mermaid, ```chart) */
+.doc figure.diagram { margin: 1.4em 0; text-align: center; break-inside: avoid; page-break-inside: avoid; position: relative; }
+.doc figure.diagram .diagram-src { text-align: left; }
+.doc figure.diagram.rendered .diagram-src { display: none; }
+.doc .diagram-render svg { max-width: 100%; height: auto; max-height: 230mm; }
+.doc .diagram-render img { max-width: 100%; height: auto; }
+.doc figure.diagram.stale .diagram-render { opacity: .35; filter: grayscale(1); }
+.doc figure.diagram.pending:not(.rendered) .diagram-src { opacity: .6; }
+.doc .diagram-error {
+  margin-top: .6em; padding: .6em .8em; text-align: left; border-radius: 6px;
+  background: #fff5f5; border: 1px solid #fecaca; color: #991b1b; font-size: .85em;
+}
+.doc .diagram-error pre { margin: .3em 0 0; padding: 0; background: none; border: 0; white-space: pre-wrap; font-size: .9em; }
+.doc .diagram-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: .4em 1.2em; margin-top: .5em; font: .8em "Inter Variable", -apple-system, sans-serif; color: #4b5563; }
+.doc .diagram-legend i { display: inline-block; width: .8em; height: .8em; border-radius: 2px; margin-right: .4em; vertical-align: -.05em; }
+
+/* Math */
+.doc .math-block { margin: 1em 0; overflow-x: auto; overflow-y: hidden; break-inside: avoid; page-break-inside: avoid; }
+.doc .math:not(.rendered) { font-family: "JetBrains Mono Variable", ui-monospace, monospace; font-size: .85em; color: #6b7280; }
+.doc .katex { font-size: 1.1em; }
 
 /* GitHub: the familiar README look */
 .doc.style-github { font: 10.5pt/1.6 -apple-system, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; color: #1f2328; }

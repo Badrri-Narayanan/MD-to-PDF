@@ -64,10 +64,68 @@ export function footnotesBlock() {
   return { key: `footnotes\0${html}`, html };
 }
 
+// ---- Math: $inline$ and $$display$$ (KaTeX fills them in after sanitizing) -----------------
+
+let mathEnabled = true;
+
+/** Front matter `math: false` turns dollar signs back into plain text. */
+export function setMathEnabled(on) {
+  mathEnabled = on;
+}
+
+// The opening $ is followed by a non-space and the closing $ preceded by one and not followed
+// by a digit, so "$5 and $10" stays text.
+const INLINE_MATH = /^\$(?!\s)((?:\\.|[^\\$\n])+?)(?<!\s)\$(?!\d)/;
+const BLOCK_MATH = /^ {0,3}\$\$[ \t]*\n?([\s\S]+?)\n?[ \t]*\$\$[ \t]*(?:\n+|$)/;
+
+const mathPlaceholder = (tex, display) => {
+  const tag = display ? 'div' : 'span';
+  const cls = display ? 'math math-block' : 'math';
+  return `<${tag} class="${cls}" data-tex="${escapeHtml(tex)}">${escapeHtml(display ? `$$${tex}$$` : `$${tex}$`)}</${tag}>`;
+};
+
+// ---- Diagrams: ```mermaid and ```chart fences ----------------------------------------------
+
+const DIAGRAM_LANGS = ['mermaid', 'chart'];
+
+function diagramPlaceholder(kind, source) {
+  return `<figure class="diagram" data-kind="${kind}"><pre class="diagram-src"><code class="no-highlight">${escapeHtml(source)}</code></pre></figure>\n`;
+}
+
 // ---- Extensions -----------------------------------------------------------------------------
 
 useMarkdownExtension({
+  renderer: {
+    code(token) {
+      const lang = (token.lang || '').trim().split(/\s+/)[0].toLowerCase();
+      return DIAGRAM_LANGS.includes(lang) ? diagramPlaceholder(lang, token.text) : false;
+    },
+  },
   extensions: [
+    {
+      name: 'mathBlock',
+      level: 'block',
+      start: src => (mathEnabled ? src.match(/^ {0,3}\$\$/m)?.index : undefined),
+      tokenizer(src) {
+        if (!mathEnabled) return undefined;
+        const match = BLOCK_MATH.exec(src);
+        if (!match) return undefined;
+        return { type: 'mathBlock', raw: match[0], text: match[1].trim() };
+      },
+      renderer: token => `${mathPlaceholder(token.text, true)}\n`,
+    },
+    {
+      name: 'mathInline',
+      level: 'inline',
+      start: src => (mathEnabled ? src.match(/\$(?!\s)/)?.index : undefined),
+      tokenizer(src) {
+        if (!mathEnabled) return undefined;
+        const match = INLINE_MATH.exec(src);
+        if (!match) return undefined;
+        return { type: 'mathInline', raw: match[0], text: match[1] };
+      },
+      renderer: token => mathPlaceholder(token.text, false),
+    },
     {
       name: 'callout',
       renderer(token) {
@@ -124,5 +182,6 @@ export function prepareTokens(tokens) {
 
 /** Extra cache key for a block, from outside the block. */
 export function tokenContext(token) {
-  return footnoteContext(token);
+  const math = !mathEnabled && token.raw.includes('$') ? 'nomath' : '';
+  return footnoteContext(token) + math;
 }

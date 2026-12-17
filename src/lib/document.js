@@ -1,5 +1,5 @@
 import { renderBlocks } from './markdown.js';
-import { footnotesBlock, prepareTokens, tokenContext } from './md-extensions.js';
+import { footnotesBlock, prepareTokens, setMathEnabled, tokenContext } from './md-extensions.js';
 import { splitFrontMatter } from './front-matter.js';
 import { escapeHtml } from './escape.js';
 
@@ -18,6 +18,7 @@ function coverBlock(meta, lastLine) {
  */
 export function parseDocument(source) {
   const { meta, body, lineOffset } = splitFrontMatter(source);
+  setMathEnabled(meta.math !== false);
   const blocks = renderBlocks(body, { lineOffset, prepare: prepareTokens, context: tokenContext });
   const lineCount = source.split('\n').length;
   if (meta.cover === true) blocks.unshift(coverBlock(meta, lineOffset - 1));

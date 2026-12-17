@@ -33,6 +33,10 @@ import { documentOverrides } from './lib/doc-settings.js';
 import { tocDepth } from './lib/toc.js';
 import { pageCss, runningFromMeta } from './lib/running.js';
 import { createDocLinks } from './ui/doc-links.js';
+import { createDiagramHydrator } from './ui/diagrams.js';
+import { createMathHydrator } from './ui/math.js';
+import { diagramTheme } from './lib/diagram-theme.js';
+import { rasterizeDiagrams } from './lib/svg-raster.js';
 import SAMPLE from './sample.md?raw';
 
 const RENDER_DEBOUNCE_MS = 120;
@@ -49,7 +53,9 @@ const downloadBtn = $('downloadBtn');
 const phoneLayout = matchMedia(PHONE_QUERY);
 
 const store = createStore('md2pdf.');
-const previewDoc = createPreview({ el: preview });
+const diagrams = createDiagramHydrator({ getTheme: () => diagramTheme(settingsState.docStyle) });
+const math = createMathHydrator();
+const previewDoc = createPreview({ el: preview, hydrators: [diagrams, math] });
 let currentMeta = {};
 const docLinks = createDocLinks({ preview, getDepth: () => tocDepth(currentMeta) });
 previewDoc.addAfterUpdate(() => docLinks.afterUpdate());
@@ -220,6 +226,7 @@ function applyEffective(name) {
       break;
     case 'docStyle':
       DOC_STYLES.forEach(style => preview.classList.toggle(`style-${style}`, style === value));
+      previewDoc.rehydrate([diagrams]); // diagrams take their colours and font from the style
       guides.refresh();
       break;
     case 'docFont':
@@ -290,7 +297,14 @@ async function downloadPdf() {
   downloadBtn.disabled = true;
   downloadBtn.innerHTML = '<span class="spinner"></span><span class="label">Generating…</span>';
   try {
-    await exportPdf(preview, { fileName, pageSize, running: runningFromMeta(currentMeta), vars: runningVars() });
+    await Promise.all([diagrams.settled(), math.settled()]);
+    await exportPdf(preview, {
+      fileName,
+      pageSize,
+      running: runningFromMeta(currentMeta),
+      vars: runningVars(),
+      prepare: copy => rasterizeDiagrams(copy, preview, zoom.factor),
+    });
     if (store.get('imagePdfHint')) {
       toast(`Downloaded ${fileName}.pdf`);
     } else {
@@ -307,7 +321,10 @@ async function downloadPdf() {
 }
 
 downloadBtn.addEventListener('click', downloadPdf);
-$('printBtn').addEventListener('click', () => printDocument(toPdfBaseName(fileNameInput.value)));
+$('printBtn').addEventListener('click', async () => {
+  await Promise.all([diagrams.settled(), math.settled()]);
+  printDocument(toPdfBaseName(fileNameInput.value));
+});
 
 document.addEventListener('keydown', e => {
   // Alt/⌥ + 1-3 switch views; e.code because ⌥+digit types a symbol on macOS
