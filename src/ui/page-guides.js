@@ -3,7 +3,7 @@ import { AVOID_SPLIT, PAGE_BREAK_SELECTOR } from '../lib/page.js';
 import { offsetWithin } from './doc-links.js';
 
 const AVOID_SELECTOR = AVOID_SPLIT.join(', ');
-// Changes that can't move a page break: filling in page numbers, the read-aloud highlight
+// Changes that can't move a page break: filling in the [[toc]] page numbers
 const IGNORED_MUTATIONS = '.toc-page';
 
 /**

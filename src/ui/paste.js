@@ -74,7 +74,7 @@ export function initSmartPaste({ editor, isEnabled, toast }) {
       offerPlain(start, markdown, text);
       return;
     }
-    // rich
+    // What's left is formatted text
     htmlToMarkdown(html).then(markdown => {
       if (!markdown) {
         insertText(editor, text, { start, end });

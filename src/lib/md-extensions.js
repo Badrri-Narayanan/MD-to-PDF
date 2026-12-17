@@ -6,7 +6,7 @@ import { escapeHtml } from './escape.js';
  * filled in after sanitizing (the table of contents); everything else renders to plain HTML.
  */
 
-// ---- Callouts: GitHub's > [!NOTE] blockquotes ----------------------------------------------
+// Callouts: GitHub's > [!NOTE] blockquotes
 
 const CALLOUT = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\][ \t]*(?:\n|$)/i;
 const CALLOUT_TITLES = { note: 'Note', tip: 'Tip', important: 'Important', warning: 'Warning', caution: 'Caution' };
@@ -22,7 +22,7 @@ function markCallouts(tokens) {
   }
 }
 
-// ---- Footnotes: [^id] references and [^id]: definitions ------------------------------------
+// Footnotes: [^id] references and [^id]: definitions
 
 const footnotes = { numbers: new Map(), defs: new Map() };
 
@@ -64,7 +64,7 @@ export function footnotesBlock() {
   return { key: `footnotes\0${html}`, html };
 }
 
-// ---- Math: $inline$ and $$display$$ (KaTeX fills them in after sanitizing) -----------------
+// Math: $inline$ and $$display$$ (KaTeX fills them in after sanitizing)
 
 let mathEnabled = true;
 
@@ -84,7 +84,7 @@ const mathPlaceholder = (tex, display) => {
   return `<${tag} class="${cls}" data-tex="${escapeHtml(tex)}">${escapeHtml(display ? `$$${tex}$$` : `$${tex}$`)}</${tag}>`;
 };
 
-// ---- Diagrams: ```mermaid and ```chart fences ----------------------------------------------
+// Diagrams: ```mermaid and ```chart fences
 
 const DIAGRAM_LANGS = ['mermaid', 'chart'];
 
@@ -92,7 +92,6 @@ function diagramPlaceholder(kind, source) {
   return `<figure class="diagram" data-kind="${kind}"><pre class="diagram-src"><code class="no-highlight">${escapeHtml(source)}</code></pre></figure>\n`;
 }
 
-// ---- Extensions -----------------------------------------------------------------------------
 
 useMarkdownExtension({
   renderer: {

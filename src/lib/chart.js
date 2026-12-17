@@ -1,7 +1,6 @@
 const OPTION = /^\s*(type|title|x|y)\s*:\s*(.*?)\s*$/i;
 const TYPES = ['bar', 'line', 'pie'];
 
-// Mermaid has no escape for quotes inside a quoted label
 /** A round number at or above `value`, for the top of an axis: 18 → 20, 230 → 250. */
 export function niceCeil(value) {
   if (value <= 0) return 0;
@@ -10,6 +9,7 @@ export function niceCeil(value) {
   return Number(step.toPrecision(12));
 }
 
+// Mermaid has no escape for quotes inside a quoted label
 const label = text => `"${String(text).replace(/"/g, "'").replace(/[\r\n]+/g, ' ')}"`;
 
 function splitRow(line) {

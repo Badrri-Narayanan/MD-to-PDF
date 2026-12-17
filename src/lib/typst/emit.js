@@ -18,7 +18,7 @@ const plain = value => (value ? `#${str(String(value).replace(/[ \t]*\r?\n[ \t]*
 const ALIGN = { left: 'left', center: 'center', right: 'right' };
 
 export function createEmitter({ footnoteDefs = new Map(), tocDepth = 3, slides = false } = {}) {
-  const requests = []; // { path, kind: 'image'|'diagram'|'math', ... }
+  const requests = []; // { path, kind: 'image'|'diagram'|'math'|'emoji', ... }
   const notices = new Set();
   const footnotesSeen = new Set();
 
