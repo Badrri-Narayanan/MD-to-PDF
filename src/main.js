@@ -1,3 +1,7 @@
+import '@fontsource-variable/inter/wght.css';
+import '@fontsource-variable/source-serif-4/wght.css';
+import '@fontsource-variable/source-serif-4/wght-italic.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
 import 'highlight.js/styles/github.css';
 import './styles/app.css';
 import './styles/document.css';
@@ -8,6 +12,7 @@ import { createStore } from './lib/storage.js';
 import { stripMarkdownExtension, toPdfBaseName } from './lib/files.js';
 import { exportPdf, printDocument } from './lib/pdf.js';
 import { pageMetrics } from './lib/page.js';
+import { PHONE_QUERY } from './lib/breakpoints.js';
 import { createToast } from './ui/toast.js';
 import { applyTheme } from './ui/theme.js';
 import { initImport } from './ui/importer.js';
@@ -31,7 +36,7 @@ const previewScroll = $('previewScroll');
 const paperWrap = $('paperWrap');
 const fileNameInput = $('fileName');
 const downloadBtn = $('downloadBtn');
-const phoneLayout = matchMedia('(max-width: 860px)');
+const phoneLayout = matchMedia(PHONE_QUERY);
 
 const store = createStore('md2pdf.');
 const toast = createToast($('toast'));

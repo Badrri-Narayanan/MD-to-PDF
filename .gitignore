@@ -6,3 +6,6 @@ hook-debug.log
 
 # Local design notes
 docs/superpowers/
+dist-single/
+test-results/
+playwright-report/

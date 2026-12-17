@@ -1,6 +1,5 @@
 import { fitPageZoom, fitWidthZoom, parseZoom, stepZoom } from '../lib/zoom.js';
-
-const FLUID_QUERY = '(max-width: 860px)';
+import { PHONE_QUERY } from '../lib/breakpoints.js';
 
 /**
  * Preview zoom. The mode is a number, "fit-width", "fit-page", or "auto" (fit width but
@@ -9,7 +8,7 @@ const FLUID_QUERY = '(max-width: 860px)';
  */
 export function initZoom({ wrapper, scroll, controls, store, getPage, onZoom = () => {} }) {
   const { outBtn, inBtn, levelBtn, fitWidthBtn, fitPageBtn } = controls;
-  const fluid = matchMedia(FLUID_QUERY);
+  const fluid = matchMedia(PHONE_QUERY);
   let mode = parseZoom(store.get('zoom')) ?? 'auto';
   let factor = 1;
 

@@ -1,8 +1,8 @@
 /* Document styles: shared by the preview, the downloaded PDF and print.
    The base rules are the Classic style; .style-* classes restyle on top of them. */
-.doc { font: 11.5pt/1.65 "Source Serif 4", Georgia, serif; }
+.doc { font: 11.5pt/1.65 "Source Serif 4 Variable", Georgia, serif; }
 .doc h1, .doc h2, .doc h3, .doc h4, .doc h5, .doc h6 {
-  font-family: "Inter", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  font-family: "Inter Variable", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
   line-height: 1.25; margin: 1.5em 0 .5em; letter-spacing: -.01em;
   break-after: avoid; page-break-after: avoid;
 }
@@ -12,7 +12,7 @@
 .doc > :first-child { margin-top: 0; }
 .doc a { color: #6d28d9; }
 .doc code {
-  font: .86em "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  font: .86em "JetBrains Mono Variable", ui-monospace, Menlo, Consolas, monospace;
   background: #f4f2ff; color: #4c1d95; padding: .15em .4em; border-radius: 4px;
 }
 .doc pre {
@@ -30,7 +30,7 @@
 .doc table { border-collapse: collapse; margin: 1.2em 0; break-inside: avoid; page-break-inside: avoid; font-size: .95em; }
 .doc th, .doc td { border: 1px solid #e5e7eb; padding: 7px 12px; }
 .doc th:not([align]) { text-align: left; }
-.doc th { background: #f5f3ff; font-family: "Inter", sans-serif; font-weight: 600; }
+.doc th { background: #f5f3ff; font-family: "Inter Variable", sans-serif; font-weight: 600; }
 .doc tr:nth-child(even) td { background: #fafafa; }
 .doc img { max-width: 100%; break-inside: avoid; page-break-inside: avoid; }
 .doc hr { border: 0; border-top: 1px solid #e5e7eb; margin: 2em 0; }
@@ -62,7 +62,7 @@
 .doc.style-github input[type=checkbox] { accent-color: #0969da; }
 
 /* Academic: paper-like, justified, numbered sections, booktabs tables */
-.doc.style-academic { font: 11.5pt/1.55 "Source Serif 4", Georgia, serif; color: #111; text-align: justify; hyphens: auto; counter-reset: h2; }
+.doc.style-academic { font: 11.5pt/1.55 "Source Serif 4 Variable", Georgia, serif; color: #111; text-align: justify; hyphens: auto; counter-reset: h2; }
 .doc.style-academic h1, .doc.style-academic h2, .doc.style-academic h3, .doc.style-academic h4 {
   font-family: inherit; text-align: left; letter-spacing: 0; border: 0; padding-bottom: 0;
 }
@@ -85,7 +85,7 @@
 .doc.style-academic input[type=checkbox] { accent-color: #1a3d7c; }
 
 /* Minimal: lots of air, almost no ornament */
-.doc.style-minimal { font: 10.5pt/1.75 "Inter", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: #27272a; }
+.doc.style-minimal { font: 10.5pt/1.75 "Inter Variable", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: #27272a; }
 .doc.style-minimal h1, .doc.style-minimal h2, .doc.style-minimal h3, .doc.style-minimal h4 {
   font-weight: 600; letter-spacing: -.02em; border: 0; padding-bottom: 0; color: #09090b;
 }
@@ -103,5 +103,5 @@
 .doc.style-minimal input[type=checkbox] { accent-color: #18181b; }
 
 /* Font setting: overrides the style's body font (Auto leaves it alone) */
-.doc.serif { font-family: "Source Serif 4", Georgia, serif; font-size: 11.5pt; }
-.doc.sans { font-family: "Inter", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 10.5pt; }
+.doc.serif { font-family: "Source Serif 4 Variable", Georgia, serif; font-size: 11.5pt; }
+.doc.sans { font-family: "Inter Variable", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 10.5pt; }

@@ -15,8 +15,8 @@
   --accent-grad: linear-gradient(135deg, var(--accent-1), var(--accent-2));
   --shadow: 0 10px 30px -12px rgba(30, 27, 75, .25);
   --paper-shadow: 0 1px 2px rgba(0,0,0,.06), 0 18px 40px -18px rgba(30, 27, 75, .35);
-  --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -295,10 +295,10 @@ body.resizing .preview-scroll, body.resizing #editor { pointer-events: none; }
   display: grid; place-items: center; width: 100%; height: 30px; border-radius: 6px;
   background: #fff; color: #1f2328; font-size: 17px; line-height: 1;
 }
-.sample-classic { font-family: "Source Serif 4", Georgia, serif; border-bottom: 2px solid #ede9fe; }
+.sample-classic { font-family: "Source Serif 4 Variable", Georgia, serif; border-bottom: 2px solid #ede9fe; }
 .sample-github { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-weight: 600; }
-.sample-academic { font-family: "Source Serif 4", Georgia, serif; font-variant: small-caps; }
-.sample-minimal { font-family: "Inter", sans-serif; font-weight: 300; letter-spacing: -.02em; }
+.sample-academic { font-family: "Source Serif 4 Variable", Georgia, serif; font-variant: small-caps; }
+.sample-minimal { font-family: "Inter Variable", sans-serif; font-weight: 300; letter-spacing: -.02em; }
 .toggles { display: grid; gap: 4px; }
 .toggle { display: flex; align-items: center; gap: 10px; padding: 6px 4px; cursor: pointer; border-radius: 8px; }
 .toggle b { display: block; font-weight: 600; font-size: 13px; }
@@ -394,6 +394,7 @@ body.dragging .drop-overlay { display: grid; }
 }
 .toast.show { transform: translate(-50%, 0); visibility: visible; }
 
+/* Keep in step with PHONE_QUERY in src/lib/breakpoints.js */
 @media (max-width: 860px) {
   .tabs { display: flex; }
   .workspace { grid-template-columns: minmax(0, 1fr); }
