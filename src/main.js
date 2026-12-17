@@ -454,6 +454,24 @@ $('exportMdBtn').addEventListener('click', () => {
   exportMenu.close();
   library.saveMarkdown();
 });
+// Audio export needs WebGPU (a neural voice is too slow on the CPU in a browser); it is left
+// out of the one-file build and phone layouts
+const loadAudioExport = import.meta.env.MODE === 'single' ? null : () => import('./ui/audio-export.js');
+if (loadAudioExport && !phoneLayout.matches) {
+  loadAudioExport().then(m => m.canExportAudio()).then(ok => { $('exportAudioBtn').hidden = !ok; }, () => {});
+}
+$('exportAudioBtn').addEventListener('click', async () => {
+  exportMenu.close();
+  const { openAudioExport } = await loadAudioExport();
+  openAudioExport({
+    dialog: $('audioDialog'),
+    preview,
+    store,
+    toast,
+    getFileName: () => toPdfBaseName(fileNameInput.value),
+    getLang: () => String(currentMeta.lang || document.documentElement.lang || navigator.language || 'en'),
+  });
+});
 $('exportShareBtn').addEventListener('click', () => {
   exportMenu.close();
   $('shareBtn').click();

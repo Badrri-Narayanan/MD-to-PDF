@@ -398,6 +398,14 @@ body.resizing .preview-scroll, body.resizing #editor { pointer-events: none; }
 .history-empty { color: var(--muted); font-size: 12.5px; padding: 6px 10px; }
 
 .choice-dialog { width: min(460px, calc(100vw - 32px)); }
+.audio-dialog { width: min(520px, calc(100vw - 32px)); }
+.audio-dialog p { margin: 0 0 10px; color: var(--muted); line-height: 1.5; }
+.audio-options { display: flex; gap: 12px; flex-wrap: wrap; margin: 12px 0; }
+.audio-options label { display: grid; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.audio-estimate { color: var(--text) !important; }
+.audio-progress { margin: 8px 0; }
+.audio-progress[hidden], .audio-lang-note[hidden] { display: none; }
+.audio-status { font-size: 12.5px; min-height: 1.5em; }
 .choice-body { padding: 18px 20px 4px; }
 .choice-body h2 { margin: 0 0 8px; font-size: 15px; }
 .choice-body p { margin: 0; color: var(--muted); line-height: 1.5; }

@@ -68,7 +68,12 @@ slide aloud and move on when it's done.
     It is laid out by a different engine, so its line and page breaks differ from the preview.
     The first one downloads the typesetter (about 11 MB) and fonts (4 MB) once
   - **PDF exactly like the preview**: matches the preview page for page, but its text is an image
-  - **Print…**, **Markdown (.md)** and **Copy share link** are in the same menu
+  - **Print…**, **Markdown (.md)**, **Audio (.wav)** and **Copy share link** are in the same menu
+- **Audio (.wav)** reads the document with a neural voice ([Kokoro](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX))
+  running in your browser, with a choice of six English voices and four speeds. The voice
+  (about 163 MB) is downloaded from Hugging Face the first time, after you agree; your text never
+  leaves the browser. It needs WebGPU (current Chrome or Edge on a computer), so it doesn't appear
+  on phones or in browsers without it
 - **Read aloud** with the browser's voices: sentence by sentence, highlighting the word being
   spoken, with voice and speed controls, previous/next block, and lock-screen and media-key
   controls. Double-click any word, or press the play button beside a paragraph, to start there
@@ -101,8 +106,9 @@ Run `npx playwright install chromium` once before the first `npm run test:e2e`.
 
 The site loads heavy parts only when they're needed: the PDF exporters on the first download,
 the Typst typesetter and its fonts on the first selectable-text PDF, Mermaid on the first
-diagram, KaTeX on the first formula. Fonts are bundled, so the app makes no
-requests to other sites.
+diagram, KaTeX on the first formula, and the speech runtime when you export audio. Fonts are
+bundled, so the app makes no requests to other sites, except for the voice model that audio
+export downloads from Hugging Face after asking.
 
 ## Deployment
 
@@ -135,7 +141,8 @@ src/
     share.js             Share links
     reader.js, sentences.js, speech-blocks.js, voices.js   Read aloud
     svg-raster.js        Diagrams → images for the downloaded PDF
-    wav.js, lru.js, escape.js, indent.js, source-range.js, …   Small helpers
+    audio-plan.js, wav.js   Audio export: what to read and the WAV file
+    lru.js, escape.js, indent.js, source-range.js, …   Small helpers
   ui/                    DOM wiring for each part of the page
     preview.js           Keyed patching of the rendered document, and hydrators
     diagrams.js, math.js, local-images.js   Hydrators: Mermaid, KaTeX, stored images
@@ -144,6 +151,7 @@ src/
     editor.js, paste.js, importer.js, file-access.js, share.js
     player.js, media-session.js, start-here.js   Read aloud
     slides.js            Fitting slides, and the presenter
+    audio-export.js      Audio export dialog (the voice runs in src/workers/tts.worker.js)
     doc-links.js         Heading ids, footnote links, [[toc]]
     settings.js, zoom.js, page-guides.js, outline.js, scroll-sync.js, splitter.js, …
   styles/
@@ -171,6 +179,9 @@ scripts/check-size.js    First-visit JavaScript budget
   include them only while the link stays short enough.
 - **Share links** over about 8,000 characters may be cut by some chat apps, and links over 60,000
   characters aren't made; use Save .md for long documents.
-- **Read aloud** can't be saved as audio. Word highlighting needs a voice that reports word
+- **Read aloud** uses the browser's voices; word highlighting needs a voice that reports word
   boundaries, and lock-screen controls depend on the browser and operating system.
+- **Audio export** needs WebGPU: without it the voice runs slower than real time, so the option is
+  hidden. Its voices speak English, files are WAV (about 2.9 MB a minute), and the voice download
+  is the one request the app makes to another site.
 - **Documents** are stored per browser. Clearing site data deletes them; Save .md keeps a copy.
