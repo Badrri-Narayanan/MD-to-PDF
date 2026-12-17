@@ -15,14 +15,75 @@ function diagramText(figure) {
   return [title ? `${kind}: ${title}.` : `${kind}.`, desc].filter(Boolean).join(' ');
 }
 
-/** The text to speak for one block. List items read only their own text; nested lists and paragraphs are separate blocks. */
+const SKIPPED_IN_LIST_ITEM = 'ul, ol, p';
+
+/**
+ * The text to speak for one block, with a map from each character back to the DOM, so the
+ * word being spoken can be highlighted and a clicked word can be found in the text. List
+ * items read only their own text (nested lists and paragraphs are blocks of their own);
+ * footnote markers are skipped and formulas are read as "formula".
+ *
+ * @returns {{ text: string, locate(i): {node, offset}|null, offsetOf(node, offset): number }}
+ */
+export function speechText(el) {
+  if (el.matches('figure.diagram')) {
+    const text = diagramText(el);
+    return { text, locate: () => null, offsetOf: () => 0 };
+  }
+  const chars = [];
+  const map = [];
+  const emit = (ch, node, offset) => {
+    if (/\s/.test(ch)) {
+      if (!chars.length || chars.at(-1) === ' ') return;
+      ch = ' ';
+    }
+    chars.push(ch);
+    map.push({ node, offset });
+  };
+  const skip = node => {
+    for (let n = node.parentElement; n && n !== el; n = n.parentElement) {
+      if (n.matches(NOT_SPOKEN)) return true;
+      if (el.tagName === 'LI' && n.matches(SKIPPED_IN_LIST_ITEM)) return true;
+    }
+    return false;
+  };
+  const walk = node => {
+    for (const child of node.childNodes) {
+      if (child.nodeType === Node.TEXT_NODE) {
+        if (skip(child)) continue;
+        for (let i = 0; i < child.data.length; i++) emit(child.data[i], child, i);
+      } else if (child.nodeType === Node.ELEMENT_NODE) {
+        if (child.matches('.math')) {
+          if (skip(child)) continue;
+          for (const ch of ' formula ') emit(ch, child, 0);
+        } else {
+          walk(child);
+        }
+      }
+    }
+  };
+  walk(el);
+  while (chars.at(-1) === ' ') {
+    chars.pop();
+    map.pop();
+  }
+  return {
+    text: chars.join(''),
+    locate: i => map[Math.min(Math.max(i, 0), map.length - 1)] ?? null,
+    offsetOf(node, offset) {
+      let best = 0;
+      for (let i = 0; i < map.length; i++) {
+        if (map[i].node === node && map[i].offset <= offset) best = i;
+        else if (map[i].node === node) break;
+      }
+      return best;
+    },
+  };
+}
+
+/** The text to speak for one block. */
 export function blockText(el) {
-  if (el.matches('figure.diagram')) return diagramText(el);
-  const clone = el.cloneNode(true);
-  clone.querySelectorAll('.math').forEach(n => n.replaceWith(' formula '));
-  if (el.tagName === 'LI') clone.querySelectorAll('ul,ol,p').forEach(n => n.remove());
-  clone.querySelectorAll(NOT_SPOKEN).forEach(n => n.remove());
-  return clone.textContent.replace(/\s+/g, ' ').trim();
+  return speechText(el).text;
 }
 
 /** Splits rendered document into speakable blocks, in reading order. Code blocks are skipped. */

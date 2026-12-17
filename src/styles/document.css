@@ -40,6 +40,7 @@
 .doc .page-break, .doc .html2pdf__page-break { break-after: page; page-break-after: always; height: 0; }
 .doc figure.diagram.speaking .diagram-render { outline: 4px solid rgba(124, 92, 255, .18); border-radius: 4px; }
 @media print { .doc .diagram-error, .doc figure.diagram.stale .diagram-render { display: none; } }
+::highlight(spoken-word) { background-color: rgba(124, 92, 255, .38); color: inherit; }
 .doc .speaking {
   background: rgba(124, 92, 255, .13);
   box-shadow: 0 0 0 4px rgba(124, 92, 255, .13);

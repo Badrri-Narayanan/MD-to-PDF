@@ -1,10 +1,11 @@
 /**
- * Reads blocks of text aloud one at a time through the Web Speech API.
+ * Reads blocks of text aloud through the Web Speech API, one sentence-sized chunk at a time.
  *
- * Speaking block by block (rather than one huge utterance) lets the UI highlight
- * the current block, and avoids Chrome cutting off long utterances.
- * Every playFrom/stop starts a new session so callbacks from cancelled
- * utterances are ignored.
+ * Speaking block by block (rather than one huge utterance) lets the UI highlight the
+ * current block; splitting blocks into chunks avoids browsers cutting off long utterances.
+ * `onWord` reports the word being spoken as a character range in the block's text, where
+ * the voice reports word boundaries. Every playFrom/stop starts a new session so callbacks
+ * from cancelled utterances are ignored.
  */
 export function createReader({
   synth,
@@ -14,6 +15,9 @@ export function createReader({
   onHighlight = () => {},
   onChange = () => {},
   onFinish = () => {},
+  onWord = () => {},
+  // Splits a block's text into chunks [{ text, start }]; one chunk per block by default
+  split = text => [{ text, start: 0 }],
   // Chrome drops an utterance queued in the same tick as cancel()
   schedule = fn => setTimeout(fn, 60),
 }) {
@@ -22,6 +26,11 @@ export function createReader({
   let index = 0;
   let session = 0;
   let ranged = false; // reading a slice (one section) rather than the whole document
+  let chunks = [];
+  let chunk = 0;
+  let startOffset = 0; // character in the first block to start from
+  const finishListeners = [onFinish];
+  const finish = () => finishListeners.forEach(fn => fn());
 
   const snapshot = () => ({ state, index, total: blocks.length });
 
@@ -34,13 +43,23 @@ export function createReader({
     if (token !== session) return;
     if (index >= blocks.length) {
       stop();
-      onFinish();
+      finish();
       return;
     }
     const { el, text } = blocks[index];
-    onHighlight(el);
-
-    const utterance = new Utterance(text);
+    if (chunk === 0) {
+      onHighlight(el);
+      const from = startOffset;
+      startOffset = 0;
+      chunks = split(text.slice(from)).map(c => ({ ...c, start: c.start + from }));
+      if (!chunks.length) {
+        index++;
+        speakCurrent(token);
+        return;
+      }
+    }
+    const piece = chunks[chunk];
+    const utterance = new Utterance(piece.text);
     const { voice, rate } = getOptions();
     if (voice) {
       utterance.voice = voice;
@@ -50,37 +69,49 @@ export function createReader({
 
     const advance = () => {
       if (token !== session) return;
-      index++;
+      chunk++;
+      if (chunk >= chunks.length) {
+        chunk = 0;
+        index++;
+      }
       speakCurrent(token);
     };
     utterance.onend = advance;
     utterance.onerror = e => {
       if (e.error !== 'interrupted' && e.error !== 'canceled') advance();
     };
+    utterance.onboundary = e => {
+      if (token !== session || (e.name && e.name !== 'word')) return;
+      onWord({ el, index: piece.start + e.charIndex, length: e.charLength || 0, text });
+    };
     synth.speak(utterance);
     onChange(snapshot());
   }
 
   /** Starts speaking `blocks` at position `start`, cancelling whatever was playing. */
-  function speakFrom(start) {
+  function speakFrom(start, { charOffset = 0, fromChunk = 0 } = {}) {
     const token = ++session;
     synth.cancel();
     index = Math.min(Math.max(start, 0), blocks.length - 1);
+    chunk = 0;
+    startOffset = charOffset;
+    if (fromChunk) startOffset = chunks[fromChunk]?.start ?? 0;
     setState('playing');
     schedule(() => speakCurrent(token));
   }
 
   /**
    * Starts reading at the given block, up to (not including) block `end` when given,
-   * e.g. to read a single section. Returns false when there is nothing to read.
+   * e.g. to read a single section; `charOffset` starts part-way into the first block.
+   * Returns false when there is nothing to read.
    */
-  function playFrom(start, end) {
+  function playFrom(start, end, { charOffset = 0 } = {}) {
     const all = getBlocks();
     if (!all.length) return false;
     const first = Math.min(Math.max(start, 0), all.length - 1);
     ranged = end !== undefined;
     blocks = ranged ? all.slice(first, Math.max(end, first + 1)) : all;
-    speakFrom(end === undefined ? first : 0);
+    speakFrom(ranged ? 0 : first, { charOffset });
     return true;
   }
 
@@ -102,6 +133,8 @@ export function createReader({
     session++;
     synth.cancel();
     index = 0;
+    chunk = 0;
+    startOffset = 0;
     onHighlight(null);
     setState('idle');
   }
@@ -134,9 +167,9 @@ export function createReader({
     onChange(snapshot());
   }
 
-  /** Re-speaks the current block, e.g. after the voice or speed changed. */
+  /** Re-speaks the current sentence, e.g. after the voice or speed changed. */
   function restart() {
-    if (state !== 'idle') speakFrom(index);
+    if (state !== 'idle') speakFrom(index, { fromChunk: chunk });
   }
 
   /** Jumps by `offset` blocks and keeps reading, even if paused. Returns false when idle. */
@@ -145,7 +178,7 @@ export function createReader({
     const target = index + offset;
     if (target >= blocks.length) {
       stop();
-      onFinish();
+      finish();
       return true;
     }
     speakFrom(target);
@@ -159,6 +192,8 @@ export function createReader({
     restart,
     resync,
     skip,
+    /** Also calls `fn` whenever reading reaches the end. */
+    addFinishListener: fn => finishListeners.push(fn),
     get state() { return state; },
     get index() { return index; },
     get total() { return blocks.length; },

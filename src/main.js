@@ -106,6 +106,7 @@ const reader = initPlayer({
   store,
   toast,
   getZoom: () => zoom.factor,
+  getTitle: () => library?.current.title || fileNameInput.value,
 });
 
 const pageCount = $('pageCount');
