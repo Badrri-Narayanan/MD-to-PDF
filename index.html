@@ -33,6 +33,7 @@
   <symbol id="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 12v6M9 15h6"/></symbol>
   <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
   <symbol id="i-diagram" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="6" rx="1"/><rect x="14" y="15" width="7" height="6" rx="1"/><path d="M6.5 9v4a2 2 0 0 0 2 2H14"/></symbol>
+  <symbol id="i-present" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v4M8 21h8M10 8.5v5l4-2.5z"/></symbol>
 </svg>
 
 <header class="topbar chrome">
@@ -155,6 +156,7 @@
       </button>
       <span class="pane-title"><span class="dot"></span>Preview</span>
       <span class="stats" id="pageCount"></span>
+      <button class="btn small" id="presentBtn" hidden title="Present the slides full screen"><svg class="icon"><use href="#i-present"/></svg>Present</button>
       <div class="zoom" role="group" aria-label="Zoom">
         <button class="ctrl-btn" id="zoomOutBtn" aria-label="Zoom out" title="Zoom out (⌘/Ctrl −)"><svg class="icon"><use href="#i-minus"/></svg></button>
         <button class="zoom-level" id="zoomLevel" title="Reset to 100% (⌘/Ctrl 0)">100%</button>
@@ -209,6 +211,17 @@
     </div>
   </section>
 </main>
+
+<div class="presenter chrome" id="presenter" tabindex="-1" role="dialog" aria-label="Presenter" hidden>
+  <div class="presenter-stage"></div>
+  <div class="presenter-bar">
+    <button data-action="prev" aria-label="Previous slide">‹</button>
+    <span class="presenter-count"></span>
+    <button data-action="next" aria-label="Next slide">›</button>
+    <button data-action="narrate" aria-pressed="false" title="Read each slide aloud and move on (N)">Narrate</button>
+    <button data-action="close" title="Esc">Exit</button>
+  </div>
+</div>
 
 <div class="drop-overlay chrome">
   <div class="drop-card">

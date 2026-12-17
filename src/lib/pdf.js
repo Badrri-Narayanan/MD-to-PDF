@@ -1,4 +1,4 @@
-import { AVOID_SPLIT, MARGIN_MM, pageMetrics } from './page.js';
+import { AVOID_SPLIT, MARGIN_MM, SLIDE_MM, pageMetrics } from './page.js';
 import { formatRunning } from './running.js';
 
 /** Width of the printable area in CSS px, so the PDF wraps lines like a real page. */
@@ -7,6 +7,17 @@ export function contentWidthPx(pageSize) {
 }
 
 export function pdfOptions({ fileName, pageSize }) {
+  if (pageSize === 'Slides') {
+    // Each slide is exactly one page tall, so pages are cut between slides without help
+    return {
+      margin: 0,
+      filename: `${fileName}.pdf`,
+      image: { type: 'jpeg', quality: 0.96 },
+      html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+      jsPDF: { unit: 'mm', format: [SLIDE_MM.width, SLIDE_MM.height], orientation: 'landscape' },
+      pagebreak: { mode: ['legacy'] },
+    };
+  }
   const { vertical, horizontal } = MARGIN_MM;
   return {
     margin: [vertical, horizontal, vertical, horizontal],
@@ -83,14 +94,43 @@ export function stampRunning(pdf, { running, vars }) {
 }
 
 /**
+ * Slides: each slide is drawn to its own canvas and becomes exactly one page. (Slicing one
+ * tall drawing into pages, as for documents, can drift by a pixel and add a blank page.)
+ */
+async function exportSlides(source, { fileName, running, vars }) {
+  const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import('html2canvas'), import('jspdf')]);
+  const host = document.createElement('div');
+  Object.assign(host.style, { position: 'fixed', left: '-20000px', top: '0' });
+  host.append(source);
+  document.body.append(host);
+  try {
+    const pdf = new jsPDF({ unit: 'mm', format: [SLIDE_MM.width, SLIDE_MM.height], orientation: 'landscape' });
+    const slides = [...source.querySelectorAll(':scope > .slide')];
+    for (const [i, slide] of slides.entries()) {
+      const canvas = await html2canvas(slide, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
+      if (i > 0) pdf.addPage([SLIDE_MM.width, SLIDE_MM.height], 'landscape');
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.96), 'JPEG', 0, 0, SLIDE_MM.width, SLIDE_MM.height);
+    }
+    stampRunning(pdf, { running, vars });
+    pdf.save(`${fileName}.pdf`);
+  } finally {
+    host.remove();
+  }
+}
+
+/**
  * Renders the preview to a PDF and downloads it. The library is loaded on first use.
  * `prepare(source)` may adjust the copy that is rendered (e.g. turn diagrams into images).
  */
 export async function exportPdf(preview, { fileName, pageSize, running = null, vars = {}, prepare }) {
-  const { default: html2pdf } = await import('html2pdf.js');
   await document.fonts?.ready;
   const source = createPdfSource(preview, pageSize);
   await prepare?.(source);
+  if (pageSize === 'Slides') {
+    await exportSlides(source, { fileName, running, vars });
+    return;
+  }
+  const { default: html2pdf } = await import('html2pdf.js');
   await html2pdf()
     .set(pdfOptions({ fileName, pageSize }))
     .from(source)

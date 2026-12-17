@@ -41,6 +41,7 @@ const BOX_STYLE = 'font: 8.5pt "Inter Variable", -apple-system, "Segoe UI", Helv
  * footer. Margin boxes need a recent Chromium; other browsers print without them.
  */
 export function pageCss(pageSize, running, vars) {
+  if (pageSize === 'Slides') return '@page { size: 338.6667mm 190.5mm; margin: 0; }';
   if (!running) return `@page { size: ${pageSize}; }`;
   const box = (where, template) => (template ? `@${where} { content: ${runningCssContent(template, vars)}; ${BOX_STYLE} }` : '');
   const first = running.skipFirst ? '@page :first { @top-center { content: none; } @bottom-center { content: none; } }' : '';

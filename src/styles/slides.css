@@ -1,0 +1,47 @@
+/* Slides (front matter `mode: slides`): 16:9 pages of 1280 × 720 CSS px */
+.paper.slides { padding: 0; background: none; box-shadow: none; border-radius: 0; }
+.doc.slides { font-size: 22px; }
+.doc .slide {
+  position: relative; width: 1280px; height: 720px; overflow: hidden; background: #fff;
+  padding: 64px 88px; display: flex; flex-direction: column; justify-content: center;
+  break-after: page; page-break-after: always; break-inside: avoid;
+}
+.paper.slides .slide { margin-bottom: 28px; border-radius: 6px; box-shadow: var(--paper-shadow); }
+.doc .slide-content { transform-origin: top left; }
+.doc .slide h1 { font-size: 2.6em; border: 0; margin: 0 0 .4em; }
+.doc .slide h2 { font-size: 1.9em; border: 0; margin: 0 0 .6em; }
+.doc .slide h3 { font-size: 1.4em; }
+.doc .slide :is(p, li) { line-height: 1.45; }
+.doc .slide.title-slide { justify-content: center; align-items: center; text-align: center; }
+.doc .slide.title-slide :is(h1, h2) { font-size: 3.2em; margin: 0; }
+.doc .slide .diagram-render svg { max-height: 480px; }
+.doc.style-academic .slide { text-align: left; }
+.doc.style-academic .slide h2::before, .doc.style-academic .slide h3::before { content: none; }
+/* Too much on one slide: shown on screen only, never exported */
+.paper .slide[data-overflow]::after {
+  content: "Too much for one slide"; position: absolute; right: 12px; bottom: 10px;
+  font: 600 12px var(--sans); color: #fff; background: #dc2626; padding: 3px 8px; border-radius: 999px;
+}
+@media print {
+  .paper.slides .slide { margin: 0; border-radius: 0; box-shadow: none; }
+  .paper .slide[data-overflow]::after { content: none; }
+}
+
+/* Presenter: one slide, full screen */
+.presenter {
+  position: fixed; inset: 0; z-index: 100; background: #000; display: grid; place-items: center;
+  cursor: none;
+}
+.presenter[hidden] { display: none; }
+.presenter.pointer { cursor: default; }
+.presenter-stage { width: 1280px; height: 720px; transform-origin: center; }
+.presenter-stage .slide { margin: 0; box-shadow: none; border-radius: 0; }
+.presenter-bar {
+  position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; gap: 10px; align-items: center;
+  padding: 6px 12px; border-radius: 999px; background: rgba(20, 20, 28, .75); color: #fff; font: 500 13px var(--sans);
+  opacity: 0; transition: opacity .2s;
+}
+.presenter.pointer .presenter-bar { opacity: 1; }
+.presenter-bar button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; padding: 4px 8px; border-radius: 6px; }
+.presenter-bar button:hover { background: rgba(255, 255, 255, .15); }
+.presenter-bar [aria-pressed="true"] { background: rgba(124, 92, 255, .6); }

@@ -11,7 +11,7 @@ const IGNORED_MUTATIONS = '.toc-page';
  * The overlay sits beside the document (not inside it), so it never reaches the PDF.
  * `onBreaks` receives the break offsets (or null when pages aren't shown) after each pass.
  */
-export function initPageGuides({ preview, overlay, getPage, isFluid, onCount, onBreaks = () => {} }) {
+export function initPageGuides({ preview, overlay, getPage, isFluid, isSlides = () => false, onCount, onBreaks = () => {} }) {
   let enabled = true;
   let frame = 0;
 
@@ -36,6 +36,12 @@ export function initPageGuides({ preview, overlay, getPage, isFluid, onCount, on
   function draw() {
     frame = 0;
     // Hidden pane (Markdown-only view) or fluid phone layout: nothing meaningful to measure
+    if (isSlides()) {
+      overlay.replaceChildren();
+      onCount(null);
+      onBreaks(null);
+      return;
+    }
     if (!preview.offsetParent || isFluid()) {
       overlay.replaceChildren();
       onCount(null);

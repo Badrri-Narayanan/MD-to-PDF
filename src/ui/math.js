@@ -26,6 +26,7 @@ export function createMathHydrator() {
     if (!el.isConnected && !el.closest('template')) return;
     el.innerHTML = html;
     el.classList.add('rendered');
+    el.dispatchEvent(new CustomEvent('math-rendered', { bubbles: true }));
   }
 
   return {

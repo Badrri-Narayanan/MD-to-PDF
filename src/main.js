@@ -5,6 +5,7 @@ import '@fontsource-variable/jetbrains-mono/wght.css';
 import 'highlight.js/styles/github.css';
 import './styles/app.css';
 import './styles/document.css';
+import './styles/slides.css';
 
 import { formatStats } from './lib/stats.js';
 import { createStore } from './lib/storage.js';
@@ -40,6 +41,8 @@ import { rasterizeDiagrams } from './lib/svg-raster.js';
 import { initDiagramEditor } from './ui/diagram-editor.js';
 import { initSmartPaste } from './ui/paste.js';
 import { initShare } from './ui/share.js';
+import { fitSlides, initPresenter } from './ui/slides.js';
+import { collectBlocks } from './lib/speech-blocks.js';
 import { createLocalImageHydrator } from './ui/local-images.js';
 import { createChooser } from './ui/choice.js';
 import { collectGarbage, embedLocalImages, referencedIds, releaseImageUrls, setAssetDb } from './lib/assets.js';
@@ -64,12 +67,19 @@ const math = createMathHydrator();
 const previewDoc = createPreview({ el: preview, hydrators: [diagrams, math, createLocalImageHydrator()] });
 const choose = createChooser($('choiceDialog'));
 let currentMeta = {};
+let pageSize = 'A4';
+let slideMode = false;
 const docLinks = createDocLinks({ preview, getDepth: () => tocDepth(currentMeta) });
 previewDoc.addAfterUpdate(() => docLinks.afterUpdate());
+const presentBtn = $('presentBtn');
+const refitSlides = () => { if (slideMode) fitSlides(preview); };
+previewDoc.addAfterUpdate(refitSlides);
+preview.addEventListener('diagram-rendered', refitSlides);
+preview.addEventListener('math-rendered', refitSlides);
+document.fonts?.ready.then(refitSlides);
 const toast = createToast($('toast'));
 const pageStyle = document.head.appendChild(document.createElement('style'));
 
-let pageSize = 'A4';
 const getPage = () => pageMetrics(pageSize);
 let scrollSync = null; // created below; zoom reports changes from its first layout pass
 
@@ -116,8 +126,14 @@ const guides = initPageGuides({
   getPage,
   isFluid: () => phoneLayout.matches,
   onCount: count => {
+    if (slideMode) {
+      const n = preview.querySelectorAll(':scope > .slide').length;
+      pageCount.textContent = `${n} ${n === 1 ? 'slide' : 'slides'}`;
+      return;
+    }
     pageCount.textContent = count ? `${count} ${count === 1 ? 'page' : 'pages'}` : '';
   },
+  isSlides: () => slideMode,
   onBreaks: breaks => docLinks.setBreaks(breaks),
 });
 
@@ -189,6 +205,19 @@ initDiagramEditor({
   getFileName: () => toPdfBaseName(fileNameInput.value),
 });
 
+initPresenter({
+  button: presentBtn,
+  overlay: $('presenter'),
+  preview,
+  reader,
+  toast,
+  collectSlideBlocks: slide => {
+    const blocks = collectBlocks(preview);
+    const inside = blocks.map((b, i) => (slide.contains(b.el) ? i : -1)).filter(i => i >= 0);
+    return inside.length ? { start: inside[0], end: inside.at(-1) + 1 } : null;
+  },
+});
+
 initSmartPaste({ editor, isEnabled: () => settingsState.smartPaste !== 'off', toast });
 
 /** Shows other content in the editor: another document, or (undoably) a restored version. */
@@ -217,9 +246,20 @@ function applySetting(name, value) {
   applyEffective(name);
 }
 
+/** Slides (front matter `mode: slides`): 16:9 pages, no page guides, a Present button. */
+function setSlideMode(on) {
+  if (on === slideMode) return;
+  slideMode = on;
+  preview.classList.toggle('slides', on);
+  presentBtn.hidden = !on;
+  if (panelValues.page !== undefined) applyEffective('page');
+  guides.refresh();
+}
+
 function setOverrides(next) {
   const previous = overrides;
   overrides = next;
+  setSlideMode(next.mode === 'slides');
   for (const name of OVERRIDABLE) {
     if (previous[name] === next[name]) continue;
     if (panelValues[name] !== undefined) applyEffective(name);
@@ -259,7 +299,7 @@ function applyEffective(name) {
       preview.classList.toggle('sans', value === 'sans');
       break;
     case 'page': {
-      pageSize = value;
+      pageSize = slideMode ? 'Slides' : value;
       updatePageCss();
       const page = getPage();
       paperWrap.style.setProperty('--page-w', `${page.width}px`);
