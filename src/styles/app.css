@@ -278,6 +278,12 @@ body.resizing .preview-scroll, body.resizing #editor { pointer-events: none; }
   border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; margin-left: auto;
 }
 .setting kbd + kbd { margin-left: 0; }
+.setting .badge {
+  display: none; margin-left: auto; padding: 1px 6px; border-radius: 999px; letter-spacing: 0; text-transform: none;
+  font: 600 10px var(--sans); color: var(--accent-1); background: color-mix(in srgb, var(--accent-1) 14%, transparent);
+}
+.setting.overridden .badge { display: inline-block; }
+.setting.overridden .segmented, .setting.overridden .style-cards { opacity: .6; pointer-events: none; }
 .setting-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; }
 .segmented { display: flex; padding: 3px; gap: 2px; background: var(--hover); border-radius: 10px; }
 .segmented label { flex: 1; }

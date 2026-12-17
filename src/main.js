@@ -6,7 +6,6 @@ import 'highlight.js/styles/github.css';
 import './styles/app.css';
 import './styles/document.css';
 
-import { renderBlocks } from './lib/markdown.js';
 import { formatStats } from './lib/stats.js';
 import { createStore } from './lib/storage.js';
 import { toPdfBaseName } from './lib/files.js';
@@ -28,7 +27,11 @@ import { initEditor, insertText } from './ui/editor.js';
 import { initLibrary } from './ui/library.js';
 import { createBanner } from './ui/banner.js';
 import { openDb } from './lib/db.js';
-import { renderMarkdown } from './lib/markdown.js';
+import { blocksToHtml } from './lib/markdown.js';
+import { parseDocument } from './lib/document.js';
+import { documentOverrides } from './lib/doc-settings.js';
+import { tocDepth } from './lib/toc.js';
+import { createDocLinks } from './ui/doc-links.js';
 import SAMPLE from './sample.md?raw';
 
 const RENDER_DEBOUNCE_MS = 120;
@@ -46,6 +49,9 @@ const phoneLayout = matchMedia(PHONE_QUERY);
 
 const store = createStore('md2pdf.');
 const previewDoc = createPreview({ el: preview });
+let currentMeta = {};
+const docLinks = createDocLinks({ preview, getDepth: () => tocDepth(currentMeta) });
+previewDoc.addAfterUpdate(() => docLinks.afterUpdate());
 const toast = createToast($('toast'));
 const pageStyle = document.head.appendChild(document.createElement('style'));
 
@@ -97,6 +103,7 @@ const guides = initPageGuides({
   onCount: count => {
     pageCount.textContent = count ? `${count} ${count === 1 ? 'page' : 'pages'}` : '';
   },
+  onBreaks: breaks => docLinks.setBreaks(breaks),
 });
 
 const splitter = initSplitter({
@@ -129,7 +136,10 @@ initOutline({
 let library = null; // created below, once the stored documents are loaded
 
 function render() {
-  previewDoc.update(renderBlocks(editor.value));
+  const doc = parseDocument(editor.value);
+  currentMeta = doc.meta;
+  setOverrides(documentOverrides(doc.meta));
+  previewDoc.update(doc.blocks);
   reader?.resync();
   $('stats').textContent = formatStats(editor.value);
   library?.noteEdit(editor.value);
@@ -151,7 +161,40 @@ function setContent(content, { undoable = false } = {}) {
   previewScroll.scrollTop = 0;
 }
 
+// Settings come from the panel, except where the document's front matter chooses its own
+// style, font or page size; those overrides apply to this document only and aren't saved.
+const panelValues = {};
+let overrides = {};
+const OVERRIDABLE = ['docStyle', 'docFont', 'page'];
+
 function applySetting(name, value) {
+  panelValues[name] = value;
+  applyEffective(name);
+}
+
+function setOverrides(next) {
+  const previous = overrides;
+  overrides = next;
+  for (const name of OVERRIDABLE) {
+    if (previous[name] === next[name]) continue;
+    if (panelValues[name] !== undefined) applyEffective(name);
+    showOverride(name, next[name]);
+  }
+}
+
+/** Marks a settings group as chosen by the document, showing the document's value. */
+function showOverride(name, value) {
+  const inputs = [...document.querySelectorAll(`#settingsPanel input[name="${name}"]`)];
+  const group = inputs[0]?.closest('fieldset');
+  if (!group) return;
+  group.disabled = value !== undefined;
+  group.classList.toggle('overridden', value !== undefined);
+  const shown = value ?? panelValues[name];
+  inputs.forEach(input => { input.checked = input.value === shown; });
+}
+
+function applyEffective(name) {
+  const value = overrides[name] ?? panelValues[name];
   settingsState[name] = value;
   switch (name) {
     case 'layout':
@@ -163,6 +206,7 @@ function applySetting(name, value) {
       break;
     case 'docStyle':
       DOC_STYLES.forEach(style => preview.classList.toggle(`style-${style}`, style === value));
+      guides.refresh();
       break;
     case 'docFont':
       preview.classList.toggle('serif', value === 'serif');
@@ -288,7 +332,8 @@ library = await initLibrary({
     historyDialog: $('historyDialog'),
   },
   onSwitch: setContent,
-  renderHtml: renderMarkdown,
+  renderHtml: content => blocksToHtml(parseDocument(content).blocks),
+  getMeta: () => currentMeta,
 });
 $('saveMdBtn').addEventListener('click', () => library.saveMarkdown());
 

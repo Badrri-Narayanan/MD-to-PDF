@@ -1,10 +1,25 @@
-import { Marked } from 'marked';
+import { Lexer, Marked } from 'marked';
 import DOMPurify from 'dompurify';
 import hljs from 'highlight.js/lib/common';
 import { createLru } from './lru.js';
 
 const marked = new Marked({ gfm: true, breaks: false });
 const cache = createLru(2000);
+
+/** Calls `fn` on every token in `tokens`, including nested ones. */
+export const walkTokens = (tokens, fn) => marked.walkTokens(tokens, fn);
+
+/** Lexes Markdown nested inside a token, resolving reference links defined in the document. */
+export function lexNested(text, links) {
+  const lexer = new Lexer(marked.defaults);
+  if (links) lexer.tokens.links = links;
+  return lexer.lex(text);
+}
+
+/** Renders tokens produced by lexNested, sanitized. */
+export function renderTokens(tokens) {
+  return DOMPurify.sanitize(marked.parser(tokens));
+}
 
 /** Adds marked extensions (tokenizers, renderers). Clears the render cache. */
 export function useMarkdownExtension(extension) {
@@ -70,10 +85,10 @@ export function stampLines(first, { line, endLine }) {
   if (first.dataset.lineEnd !== String(endLine)) first.dataset.lineEnd = String(endLine);
 }
 
-/** Converts Markdown to sanitized, syntax-highlighted HTML, each block tagged with its source line. */
-export function renderMarkdown(source) {
+/** Joins blocks into one HTML string, each block's first element tagged with its source lines. */
+export function blocksToHtml(blocks) {
   const template = document.createElement('template');
-  for (const block of renderBlocks(source)) {
+  for (const block of blocks) {
     const part = document.createElement('template');
     part.innerHTML = block.html;
     const first = part.content.firstElementChild;
@@ -81,4 +96,9 @@ export function renderMarkdown(source) {
     template.content.append(part.content);
   }
   return template.innerHTML;
+}
+
+/** Converts Markdown (no front matter or extensions) to sanitized, highlighted HTML. */
+export function renderMarkdown(source) {
+  return blocksToHtml(renderBlocks(source));
 }

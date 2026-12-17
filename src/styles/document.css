@@ -43,6 +43,59 @@
   border-radius: 3px;
 }
 
+/* Callouts: > [!NOTE] and friends */
+.doc .callout {
+  margin: 1.2em 0; padding: .7em 1em; border-left: 4px solid var(--callout); border-radius: 0 6px 6px 0;
+  background: color-mix(in srgb, var(--callout) 7%, #fff); break-inside: avoid; page-break-inside: avoid;
+}
+.doc .callout > :last-child { margin-bottom: 0; }
+.doc .callout-title {
+  margin: 0 0 .3em; font: 600 .9em "Inter Variable", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  color: var(--callout); letter-spacing: .01em;
+}
+.doc .callout-note { --callout: #0969da; }
+.doc .callout-tip { --callout: #1a7f37; }
+.doc .callout-important { --callout: #8250df; }
+.doc .callout-warning { --callout: #9a6700; }
+.doc .callout-caution { --callout: #cf222e; }
+
+/* Footnotes */
+.doc .fn-ref { font-size: .75em; line-height: 0; }
+.doc .fn-ref a { text-decoration: none; padding: 0 .1em; }
+.doc .footnotes { margin-top: 2.5em; padding-top: .8em; border-top: 1px solid #e5e7eb; font-size: .88em; color: #4b5563; }
+.doc .footnotes ol { padding-left: 1.4em; margin: 0; }
+.doc .footnotes li p { margin: .3em 0; }
+.doc .fn-back { text-decoration: none; }
+
+/* Cover page (front matter `cover: true`) */
+.doc .cover {
+  min-height: 180mm; display: flex; flex-direction: column; justify-content: center;
+  padding: 0 0 20%; break-inside: avoid; page-break-inside: avoid;
+}
+.doc .cover p { margin: 0; text-align: left; }
+.doc .cover-title { font: 700 2.6em/1.15 "Inter Variable", -apple-system, "Segoe UI", sans-serif; letter-spacing: -.02em; color: #111; }
+.doc .cover-subtitle { margin-top: .6em !important; font-size: 1.3em; color: #4b5563; }
+.doc .cover-author { margin-top: 3em !important; font-weight: 600; }
+.doc .cover-date { color: #6b7280; }
+.doc.style-academic .cover { align-items: center; }
+.doc.style-academic .cover p { text-align: center; }
+.doc.style-academic .cover-title { font-family: inherit; font-weight: 600; }
+.doc.style-minimal .cover-title { font-weight: 600; }
+
+/* Table of contents: [[toc]] */
+.doc .toc { margin: 1.5em 0 2em; }
+.doc .toc-title { font: 600 1.15em "Inter Variable", -apple-system, "Segoe UI", sans-serif; margin: 0 0 .6em; }
+.doc .toc-list { list-style: none; margin: 0; padding: 0; }
+.doc .toc-item a { display: flex; align-items: baseline; gap: .4em; color: inherit; text-decoration: none; padding: .12em 0; }
+.doc .toc-text { flex: 0 1 auto; min-width: 0; }
+.doc .toc-dots { flex: 1 1 2em; border-bottom: 1px dotted #9ca3af; transform: translateY(-.3em); }
+/* Fixed width so filling in page numbers can never move a page break */
+.doc .toc-page { flex: none; width: 2.5em; text-align: right; font-variant-numeric: tabular-nums; }
+.doc .toc-l1 { font-weight: 600; margin-top: .35em; }
+.doc .toc-l2 { padding-left: 1.2em; }
+.doc .toc-l3 { padding-left: 2.4em; font-size: .95em; }
+.doc .toc-l4, .doc .toc-l5, .doc .toc-l6 { padding-left: 3.6em; font-size: .92em; }
+
 /* GitHub: the familiar README look */
 .doc.style-github { font: 10.5pt/1.6 -apple-system, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; color: #1f2328; }
 .doc.style-github h1, .doc.style-github h2, .doc.style-github h3, .doc.style-github h4 {

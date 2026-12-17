@@ -1,4 +1,4 @@
-import { MARGIN_MM, pageMetrics } from './page.js';
+import { AVOID_SPLIT, MARGIN_MM, pageMetrics } from './page.js';
 
 /** Width of the printable area in CSS px, so the PDF wraps lines like a real page. */
 export function contentWidthPx(pageSize) {
@@ -13,7 +13,7 @@ export function pdfOptions({ fileName, pageSize }) {
     image: { type: 'jpeg', quality: 0.96 },
     html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
     jsPDF: { unit: 'mm', format: pageSize.toLowerCase(), orientation: 'portrait' },
-    pagebreak: { mode: ['css', 'legacy'], avoid: ['pre', 'table', 'img', 'blockquote', 'tr'] },
+    pagebreak: { mode: ['css', 'legacy'], avoid: [...AVOID_SPLIT, 'tr'] },
   };
 }
 

@@ -30,3 +30,10 @@ describe('pageBreaks', () => {
     expect(pageBreaks([block(0, 100), block(100, 100, { forceBreak: true })], 1000)).toEqual([]);
   });
 });
+
+describe('pageBreaks with tall tables measured by row', () => {
+  it('breaks between rows instead of moving the table', () => {
+    const rows = Array.from({ length: 10 }, (_, i) => ({ top: i * 30, bottom: i * 30 + 30, avoid: true, forceBreak: false }));
+    expect(pageBreaks(rows, 100)).toEqual([90, 180, 270]);
+  });
+});
