@@ -21,6 +21,7 @@ export function createReader({
   let blocks = [];
   let index = 0;
   let session = 0;
+  let ranged = false; // reading a slice (one section) rather than the whole document
 
   const snapshot = () => ({ state, index, total: blocks.length });
 
@@ -77,7 +78,8 @@ export function createReader({
     const all = getBlocks();
     if (!all.length) return false;
     const first = Math.min(Math.max(start, 0), all.length - 1);
-    blocks = end === undefined ? all : all.slice(first, Math.max(end, first + 1));
+    ranged = end !== undefined;
+    blocks = ranged ? all.slice(first, Math.max(end, first + 1)) : all;
     speakFrom(end === undefined ? first : 0);
     return true;
   }
@@ -104,6 +106,34 @@ export function createReader({
     setState('idle');
   }
 
+  /**
+   * Call after the document re-rendered. Keeps reading if the block being spoken is still
+   * on the page (edits elsewhere only shift positions); stops if it was edited or removed.
+   */
+  function resync() {
+    if (state === 'idle') return;
+    const current = blocks[index]?.el;
+    const all = getBlocks();
+    const at = all.findIndex(b => b.el === current);
+    if (at < 0) {
+      stop();
+      return;
+    }
+    if (!ranged) {
+      blocks = all;
+      index = at;
+    } else {
+      // Reading one section: keep its first and last block where they still exist
+      const first = all.findIndex(b => b.el === blocks[0].el);
+      const last = all.findIndex(b => b.el === blocks.at(-1).el);
+      const start = first >= 0 && first <= at ? first : at;
+      const end = last >= at ? last + 1 : at + (blocks.length - index);
+      blocks = all.slice(start, end);
+      index = at - start;
+    }
+    onChange(snapshot());
+  }
+
   /** Re-speaks the current block, e.g. after the voice or speed changed. */
   function restart() {
     if (state !== 'idle') speakFrom(index);
@@ -127,6 +157,7 @@ export function createReader({
     toggle,
     stop,
     restart,
+    resync,
     skip,
     get state() { return state; },
     get index() { return index; },

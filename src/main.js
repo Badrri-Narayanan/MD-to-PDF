@@ -6,7 +6,7 @@ import 'highlight.js/styles/github.css';
 import './styles/app.css';
 import './styles/document.css';
 
-import { renderMarkdown } from './lib/markdown.js';
+import { renderBlocks } from './lib/markdown.js';
 import { formatStats } from './lib/stats.js';
 import { createStore } from './lib/storage.js';
 import { stripMarkdownExtension, toPdfBaseName } from './lib/files.js';
@@ -23,6 +23,7 @@ import { initZoom } from './ui/zoom.js';
 import { initPageGuides } from './ui/page-guides.js';
 import { initOutline } from './ui/outline.js';
 import { initScrollSync } from './ui/scroll-sync.js';
+import { createPreview } from './ui/preview.js';
 import SAMPLE from './sample.md?raw';
 
 const RENDER_DEBOUNCE_MS = 120;
@@ -39,6 +40,7 @@ const downloadBtn = $('downloadBtn');
 const phoneLayout = matchMedia(PHONE_QUERY);
 
 const store = createStore('md2pdf.');
+const previewDoc = createPreview({ el: preview });
 const toast = createToast($('toast'));
 const pageStyle = document.head.appendChild(document.createElement('style'));
 
@@ -120,8 +122,8 @@ initOutline({
 });
 
 function render() {
-  if (reader && reader.state !== 'idle') reader.stop();
-  preview.innerHTML = renderMarkdown(editor.value);
+  previewDoc.update(renderBlocks(editor.value));
+  reader?.resync();
   $('stats').textContent = formatStats(editor.value);
   store.set('content', editor.value);
 }

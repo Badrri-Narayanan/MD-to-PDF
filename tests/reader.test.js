@@ -177,3 +177,46 @@ describe('createReader', () => {
     expect(synth.speak).not.toHaveBeenCalled();
   });
 });
+
+describe('reader.resync', () => {
+  const make = texts => texts.map(text => ({ el: { text }, text }));
+  let synth;
+  let current;
+  let reader;
+
+  beforeEach(() => {
+    synth = fakeSynth();
+    current = make(['A', 'B', 'C']);
+    reader = createReader({ synth, Utterance: FakeUtterance, getBlocks: () => current, schedule: fn => fn() });
+  });
+
+  it('keeps reading and shifts its position when a block is inserted above', () => {
+    reader.playFrom(1);
+    current = [{ el: { text: 'new' }, text: 'new' }, ...current];
+    reader.resync();
+    expect(reader.state).toBe('playing');
+    expect(reader.index).toBe(2);
+    expect(reader.total).toBe(4);
+    expect(synth.cancel).toHaveBeenCalledTimes(1); // not interrupted
+  });
+
+  it('stops when the block being read was edited', () => {
+    reader.playFrom(1);
+    current = [current[0], { el: { text: 'B2' }, text: 'B2' }, current[2]];
+    reader.resync();
+    expect(reader.state).toBe('idle');
+  });
+
+  it('keeps a section range when blocks are added outside it', () => {
+    reader.playFrom(1, 3);
+    current = [...current, { el: { text: 'D' }, text: 'D' }];
+    reader.resync();
+    expect(reader.total).toBe(2);
+    expect(reader.index).toBe(0);
+  });
+
+  it('does nothing when idle', () => {
+    reader.resync();
+    expect(reader.state).toBe('idle');
+  });
+});
