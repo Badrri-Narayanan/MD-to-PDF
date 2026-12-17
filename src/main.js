@@ -39,6 +39,7 @@ import { diagramTheme } from './lib/diagram-theme.js';
 import { rasterizeDiagrams } from './lib/svg-raster.js';
 import { initDiagramEditor } from './ui/diagram-editor.js';
 import { initSmartPaste } from './ui/paste.js';
+import { initShare } from './ui/share.js';
 import { createLocalImageHydrator } from './ui/local-images.js';
 import { createChooser } from './ui/choice.js';
 import { collectGarbage, embedLocalImages, referencedIds, releaseImageUrls, setAssetDb } from './lib/assets.js';
@@ -429,3 +430,17 @@ $('saveMdBtn').addEventListener('click', () => library.saveMarkdown());
 
 editor.value = library.initialContent;
 render();
+
+const share = initShare({
+  button: $('shareBtn'),
+  library,
+  toast,
+  choose,
+  beforeShare: () => library.flush(),
+  onOpened: heading => {
+    if (!heading) return;
+    requestAnimationFrame(() => document.getElementById(heading)?.scrollIntoView({ block: 'start' }));
+  },
+});
+if (library.multiDocument) await share.openFromHash();
+else $('shareBtn').hidden = true;
