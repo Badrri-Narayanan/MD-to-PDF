@@ -24,6 +24,7 @@ import { initPageGuides } from './ui/page-guides.js';
 import { initOutline } from './ui/outline.js';
 import { initScrollSync } from './ui/scroll-sync.js';
 import { createPreview } from './ui/preview.js';
+import { initEditor } from './ui/editor.js';
 import SAMPLE from './sample.md?raw';
 
 const RENDER_DEBOUNCE_MS = 120;
@@ -128,19 +129,7 @@ function render() {
   store.set('content', editor.value);
 }
 
-let renderTimer;
-editor.addEventListener('input', () => {
-  clearTimeout(renderTimer);
-  renderTimer = setTimeout(render, RENDER_DEBOUNCE_MS);
-});
-
-// Tab inserts two spaces instead of moving focus out of the editor
-editor.addEventListener('keydown', e => {
-  if (e.key !== 'Tab') return;
-  e.preventDefault();
-  editor.setRangeText('  ', editor.selectionStart, editor.selectionEnd, 'end');
-  editor.dispatchEvent(new Event('input'));
-});
+initEditor({ editor, onChange: render, debounceMs: RENDER_DEBOUNCE_MS });
 
 function applySetting(name, value) {
   settingsState[name] = value;
@@ -200,7 +189,10 @@ const settings = initSettings({
 
 document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => {
   document.body.dataset.view = tab.dataset.view;
-  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === tab));
+  document.querySelectorAll('.tab').forEach(t => {
+    t.classList.toggle('active', t === tab);
+    t.setAttribute('aria-selected', String(t === tab));
+  });
 }));
 
 const importer = initImport({

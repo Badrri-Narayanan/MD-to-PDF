@@ -107,8 +107,8 @@
 </header>
 
 <nav class="tabs chrome" role="tablist">
-  <button class="tab active" data-view="edit" role="tab">Edit</button>
-  <button class="tab" data-view="preview" role="tab">Preview</button>
+  <button class="tab active" data-view="edit" role="tab" aria-selected="true">Edit</button>
+  <button class="tab" data-view="preview" role="tab" aria-selected="false">Preview</button>
 </nav>
 
 <main class="workspace">
@@ -117,7 +117,8 @@
       <span class="pane-title"><span class="dot"></span>Markdown</span>
       <span class="stats" id="stats"></span>
     </div>
-    <textarea id="editor" spellcheck="false" aria-label="Markdown input"></textarea>
+    <textarea id="editor" spellcheck="false" aria-label="Markdown input" aria-describedby="editorHint"></textarea>
+    <p id="editorHint" class="sr-only">Tab indents and Shift+Tab outdents. Press Escape, then Tab, to move focus out of the editor.</p>
   </section>
 
   <div class="splitter chrome" id="splitter" role="separator" aria-orientation="vertical"
