@@ -61,3 +61,8 @@ test('overfull slides shrink to fit', async ({ page }) => {
   const transform = await page.locator('.slide-content').evaluate(el => el.style.transform);
   expect(transform).toMatch(/scale\(0\.\d+\)/);
 });
+
+test('Present only appears for slides', async ({ page }) => {
+  await openApp(page, '# Not slides');
+  await expect(page.locator('#presentBtn')).toBeHidden();
+});

@@ -103,6 +103,7 @@
 /* Diagrams and charts (```mermaid, ```chart) */
 .doc figure.diagram { margin: 1.4em 0; text-align: center; break-inside: avoid; page-break-inside: avoid; position: relative; }
 .doc figure.diagram .diagram-src { text-align: left; }
+.doc figure.diagram:focus-visible { outline: 2px solid #7c5cff; outline-offset: 4px; border-radius: 4px; }
 .doc figure.diagram.rendered .diagram-src { display: none; }
 .doc .diagram-render svg { max-width: 100%; height: auto; max-height: 230mm; }
 .doc .diagram-render img { max-width: 100%; height: auto; }

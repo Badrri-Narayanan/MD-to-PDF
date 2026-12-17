@@ -198,6 +198,19 @@ export function initDiagramEditor({ dialog, editButton, insertButton, container,
     }
   }).observe(preview, { childList: true });
   editButton.addEventListener('click', () => { if (hovered) editFigure(hovered); });
+  // Keyboard: diagrams can be focused, and Enter opens the editor
+  preview.addEventListener('keydown', e => {
+    const figure = e.target.closest?.('figure.diagram');
+    if (e.key !== 'Enter' || !figure || e.target !== figure || !figure.dataset.line) return;
+    e.preventDefault();
+    editFigure(figure);
+  });
+  const makeFocusable = () => preview.querySelectorAll('figure.diagram[data-line]:not([tabindex])').forEach(figure => {
+    figure.tabIndex = 0;
+    figure.title = 'Press Enter or double-click to edit this diagram';
+  });
+  new MutationObserver(makeFocusable).observe(preview, { childList: true });
+  makeFocusable();
   insertButton.addEventListener('click', insertNew);
 
   return { editFigure, insertNew };

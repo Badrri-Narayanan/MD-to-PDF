@@ -104,6 +104,7 @@ svg.icon { width: 16px; height: 16px; flex: none; }
 .btn:active { transform: translateY(1px); }
 .btn:focus-visible, .field:focus-within, select:focus-visible { outline: 2px solid var(--accent-1); outline-offset: 2px; }
 .btn.icon-only { padding: 8px; }
+.btn[hidden], .ctrl-btn[hidden] { display: none; }
 .btn.primary {
   color: #fff; border-color: transparent; background: var(--accent-grad);
   box-shadow: 0 8px 20px -8px var(--accent-1);

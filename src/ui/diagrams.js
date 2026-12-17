@@ -67,7 +67,7 @@ export function createDiagramHydrator({ getTheme, render: renderOverride } = {})
       box.innerHTML = `<b>Diagram error</b><pre>${escapeHtml(error)}</pre>`;
       figure.append(box);
     }
-    if (series && svg && !error) {
+    if (series?.length > 1 && svg && !error) {
       const legend = document.createElement('figcaption');
       legend.className = 'diagram-legend';
       legend.innerHTML = series.map((name, i) =>

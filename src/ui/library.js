@@ -50,7 +50,11 @@ export async function initLibrary({
   let lastSnapshotAt = Date.now();
   let changedChars = 0;
 
-  const popover = initPopover({ button, panel, onOpen: () => renderList() });
+  const popover = initPopover({
+    button,
+    panel,
+    onOpen: () => renderList().then(() => list.querySelector('.current .doc-open')?.focus()),
+  });
 
   function showTitle() {
     fileNameInput.value = current.title;
