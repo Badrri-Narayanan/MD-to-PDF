@@ -37,6 +37,7 @@ import { createDiagramHydrator } from './ui/diagrams.js';
 import { createMathHydrator } from './ui/math.js';
 import { diagramTheme } from './lib/diagram-theme.js';
 import { rasterizeDiagrams } from './lib/svg-raster.js';
+import { initDiagramEditor } from './ui/diagram-editor.js';
 import SAMPLE from './sample.md?raw';
 
 const RENDER_DEBOUNCE_MS = 120;
@@ -166,6 +167,20 @@ function render() {
 }
 
 const editorCtl = initEditor({ editor, onChange: render, debounceMs: RENDER_DEBOUNCE_MS });
+
+initDiagramEditor({
+  dialog: $('diagramDialog'),
+  editButton: $('diagramEditBtn'),
+  insertButton: $('insertDiagramBtn'),
+  container: previewScroll,
+  preview,
+  editor,
+  getTheme: () => diagramTheme(settingsState.docStyle),
+  render: (source, theme) => diagrams.render(source, theme),
+  onApplied: () => editorCtl.flush(),
+  toast,
+  getFileName: () => toPdfBaseName(fileNameInput.value),
+});
 
 /** Shows other content in the editor: another document, or (undoably) a restored version. */
 function setContent(content, { undoable = false } = {}) {

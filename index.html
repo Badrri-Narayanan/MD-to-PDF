@@ -32,6 +32,7 @@
   <symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8M7 21v-7h10v7"/></symbol>
   <symbol id="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 12v6M9 15h6"/></symbol>
   <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+  <symbol id="i-diagram" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="6" rx="1"/><rect x="14" y="15" width="7" height="6" rx="1"/><path d="M6.5 9v4a2 2 0 0 0 2 2H14"/></symbol>
 </svg>
 
 <header class="topbar chrome">
@@ -136,6 +137,7 @@
     <div class="pane-head">
       <span class="pane-title"><span class="dot"></span>Markdown</span>
       <span class="stats" id="stats"></span>
+      <button class="ctrl-btn" id="insertDiagramBtn" title="Insert a diagram or chart" aria-label="Insert a diagram or chart"><svg class="icon"><use href="#i-diagram"/></svg></button>
     </div>
     <textarea id="editor" spellcheck="false" aria-label="Markdown input" aria-describedby="editorHint"></textarea>
     <p id="editorHint" class="sr-only">Tab indents and Shift+Tab outdents. Press Escape, then Tab, to move focus out of the editor.</p>
@@ -171,6 +173,7 @@
           <article id="preview" class="doc paper"></article>
           <div class="page-guides chrome" id="pageGuides" aria-hidden="true"></div>
         </div>
+        <button class="diagram-edit-btn chrome" id="diagramEditBtn" hidden title="Edit this diagram (or double-click it)"><svg class="icon"><use href="#i-pencil"/></svg>Edit</button>
         <button class="start-btn chrome" id="startHereBtn" hidden aria-label="Read aloud from here" title="Read aloud from here">
           <svg><use href="#i-play"/></svg>
         </button>
@@ -215,6 +218,30 @@
 </div>
 <div class="toast chrome" id="toast" role="status" aria-live="polite"></div>
 <div class="banner chrome" id="banner" role="alert" hidden></div>
+
+<dialog class="dialog diagram-dialog chrome" id="diagramDialog" aria-labelledby="diagramDialogTitle">
+  <header class="dialog-head">
+    <h2 class="diagram-dialog-title" id="diagramDialogTitle">Edit diagram</h2>
+    <label class="template-pick">Start from
+      <select class="diagram-templates"><option value="">a template…</option></select>
+    </label>
+  </header>
+  <div class="diagram-body">
+    <textarea class="diagram-source" spellcheck="false" aria-label="Diagram source"></textarea>
+    <div class="diagram-view">
+      <div class="diagram-live doc" aria-live="polite"></div>
+      <div class="diagram-status" role="status"></div>
+    </div>
+  </div>
+  <footer class="dialog-foot">
+    <button class="btn small" data-action="svg">Export SVG</button>
+    <button class="btn small" data-action="png">Export PNG</button>
+    <button class="btn small" data-action="copy">Copy as PNG</button>
+    <span class="spacer"></span>
+    <button class="btn" data-action="cancel">Cancel</button>
+    <button class="btn primary" data-action="apply" title="⌘/Ctrl+Enter">Apply</button>
+  </footer>
+</dialog>
 
 <dialog class="dialog history-dialog chrome" id="historyDialog" aria-labelledby="historyTitle">
   <header class="dialog-head">

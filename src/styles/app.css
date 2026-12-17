@@ -382,6 +382,30 @@ body.resizing .preview-scroll, body.resizing #editor { pointer-events: none; }
 .history-preview { overflow: auto; max-height: 65vh; padding: 20px 28px; background: #fff; color: #1f2328; font-size: 10pt; }
 .history-empty { color: var(--muted); font-size: 12.5px; padding: 6px 10px; }
 
+.diagram-edit-btn {
+  position: absolute; z-index: 2; display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 9px 4px 7px; border-radius: 999px; border: 1px solid var(--border); cursor: pointer;
+  font: 600 11.5px var(--sans); color: var(--text); background: var(--surface-strong); box-shadow: var(--shadow);
+}
+.diagram-edit-btn[hidden] { display: none; }
+.diagram-edit-btn svg.icon { width: 13px; height: 13px; }
+.diagram-edit-btn:hover { border-color: var(--accent-1); color: var(--accent-1); }
+.diagram-dialog { width: min(1200px, calc(100vw - 32px)); height: min(760px, calc(100vh - 48px)); }
+.template-pick { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+.diagram-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(280px, 1fr) 1.4fr; }
+.diagram-source {
+  resize: none; border: 0; border-right: 1px solid var(--border); outline: none; padding: 14px 16px;
+  font: 13px/1.6 var(--mono); background: var(--editor-bg); color: var(--text); tab-size: 2;
+}
+.diagram-view { display: flex; flex-direction: column; min-height: 0; background: #fff; }
+.diagram-live { flex: 1; overflow: auto; padding: 20px; display: grid; place-items: center; }
+.diagram-live svg { max-width: 100%; height: auto; }
+.diagram-live.stale { opacity: .35; filter: grayscale(1); }
+.diagram-status { padding: 8px 14px; font-size: 12px; color: #374151; white-space: pre-wrap; font-family: var(--mono); }
+.diagram-status:empty { display: none; }
+.diagram-status.error { color: #991b1b; background: #fff5f5; border-top: 1px solid #fecaca; }
+.dialog-foot .spacer { flex: 1; }
+
 .banner {
   position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 55;
   display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 16px;
@@ -487,7 +511,8 @@ body.dragging .drop-overlay { display: grid; }
   .outline { position: absolute; z-index: 3; top: 0; bottom: 0; left: 0; box-shadow: var(--shadow); background: var(--surface-strong); }
   .preview-body { position: relative; }
   .settings-panel, .popover { position: fixed; top: 64px; left: 16px; right: 16px; width: auto; }
-  .history-body { grid-template-columns: 1fr; }
+  .history-body, .diagram-body { grid-template-columns: 1fr; }
+  .diagram-source { border-right: 0; border-bottom: 1px solid var(--border); }
   .history-list { border-right: 0; border-bottom: 1px solid var(--border); max-height: 25vh; }
 }
 @media (max-width: 560px) {
