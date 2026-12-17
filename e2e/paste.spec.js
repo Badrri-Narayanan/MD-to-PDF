@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { download, headerPageCount, openApp, readPdf } from './helpers.js';
+import { headerPageCount, openApp, readPdf, downloadImagePdf } from './helpers.js';
 
 /** Pastes into the editor at its end, as the clipboard would. */
 async function paste(page, { html, text, png }) {
@@ -35,7 +35,7 @@ test('a pasted image is stored in the browser and shown and exported', async ({ 
   await expect(page.locator('#preview img[data-local]')).toHaveAttribute('src', /^blob:/);
 
   const expected = await headerPageCount(page);
-  const file = await download(page, () => page.locator('#downloadBtn').click());
+  const file = await downloadImagePdf(page);
   expect((await readPdf(file.path)).numPages).toBe(expected);
 });
 

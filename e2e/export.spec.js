@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { download, headerPageCount, openApp, printPdf, readPdf, setMarkdown } from './helpers.js';
+import { headerPageCount, openApp, printPdf, readPdf, setMarkdown, downloadImagePdf } from './helpers.js';
 
 const LONG = Array.from({ length: 30 }, (_, i) => `## Section ${i + 1}\n\n${'Lorem ipsum dolor sit amet. '.repeat(18)}`).join('\n\n');
 
@@ -13,7 +13,7 @@ test('the image PDF has as many pages as the header says', async ({ page }) => {
   await openApp(page, `# Long document\n\n${LONG}`);
   const expected = await headerPageCount(page);
   expect(expected).toBeGreaterThan(2);
-  const file = await download(page, () => page.locator('#downloadBtn').click());
+  const file = await downloadImagePdf(page);
   const pdf = await readPdf(file.path);
   expect(pdf.numPages).toBe(expected);
 });
@@ -39,7 +39,7 @@ test('a footer from front matter appears in print and in the image PDF', async (
   expect(printed.numPages).toBeGreaterThan(1);
   expect(printed.pages[1]).toContain(`Page 2 of ${printed.numPages}`);
 
-  const file = await download(page, () => page.locator('#downloadBtn').click());
+  const file = await downloadImagePdf(page);
   const image = await readPdf(file.path);
   expect(image.pages[0]).toContain(`Page 1 of ${image.numPages}`);
   expect(image.info.Title).toBe('Footer test');

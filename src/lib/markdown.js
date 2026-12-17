@@ -6,6 +6,13 @@ import { createLru } from './lru.js';
 const marked = new Marked({ gfm: true, breaks: false });
 const cache = createLru(2000);
 
+/** The token list for a source text (for exporters that work from tokens, not HTML). */
+export function lexTokens(source, prepare) {
+  const tokens = marked.lexer(source);
+  prepare?.(tokens);
+  return tokens;
+}
+
 /** Calls `fn` on every token in `tokens`, including nested ones. */
 export const walkTokens = (tokens, fn) => marked.walkTokens(tokens, fn);
 

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { download, openApp, printPdf, readPdf } from './helpers.js';
+import { openApp, printPdf, readPdf, downloadImagePdf } from './helpers.js';
 
 const DECK = `---
 mode: slides
@@ -36,7 +36,7 @@ test('mode: slides makes one landscape page per slide', async ({ page }) => {
   expect(printed.numPages).toBe(3);
   expect(printed.pages[1]).toContain('Point one');
 
-  const file = await download(page, () => page.locator('#downloadBtn').click());
+  const file = await downloadImagePdf(page);
   const image = await readPdf(file.path);
   expect(image.numPages).toBe(3);
 });

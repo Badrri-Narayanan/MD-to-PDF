@@ -41,11 +41,13 @@ import { rasterizeDiagrams } from './lib/svg-raster.js';
 import { initDiagramEditor } from './ui/diagram-editor.js';
 import { initSmartPaste } from './ui/paste.js';
 import { initShare } from './ui/share.js';
+import { initPopover } from './ui/popover.js';
+import { downloadBlob } from './ui/file-access.js';
 import { fitSlides, initPresenter } from './ui/slides.js';
 import { collectBlocks } from './lib/speech-blocks.js';
 import { createLocalImageHydrator } from './ui/local-images.js';
 import { createChooser } from './ui/choice.js';
-import { collectGarbage, embedLocalImages, referencedIds, releaseImageUrls, setAssetDb } from './lib/assets.js';
+import { collectGarbage, embedLocalImages, getAssetBlob, referencedIds, releaseImageUrls, setAssetDb } from './lib/assets.js';
 import SAMPLE from './sample.md?raw';
 
 const RENDER_DEBOUNCE_MS = 120;
@@ -252,6 +254,7 @@ function setSlideMode(on) {
   slideMode = on;
   preview.classList.toggle('slides', on);
   presentBtn.hidden = !on;
+  showPdfKind();
   if (panelValues.page !== undefined) applyEffective('page');
   guides.refresh();
 }
@@ -356,41 +359,106 @@ const importer = initImport({
   onReject: file => toast(`"${file.name}" doesn't look like a Markdown file`),
 });
 
-async function downloadPdf() {
+// Typst (text PDF) is left out of the one-file build: its compiler and fonts are separate
+// files. The condition is fixed at build time, so the single file doesn't even contain it.
+const loadTypstExport = import.meta.env.MODE === 'single' ? null : () => import('./lib/typst/export.js');
+const canTypeset = Boolean(loadTypstExport);
+const exportMenu = initPopover({ button: $('exportMenuBtn'), panel: $('exportPanel') });
+const PDF_KINDS = ['text', 'image'];
+if (!canTypeset) $('exportTextBtn').hidden = true;
+
+/** The kind of PDF the Download button makes: the last one chosen, by default real text. */
+function pdfKind() {
+  const saved = store.get('pdfKind');
+  if (!canTypeset) return 'image';
+  if (PDF_KINDS.includes(saved)) return saved;
+  return slideMode ? 'image' : 'text';
+}
+
+function showPdfKind() {
+  const kind = pdfKind();
+  for (const id of ['exportTextBtn', 'exportImageBtn']) {
+    $(id).setAttribute('aria-checked', String($(id).dataset.kind === kind));
+  }
+  downloadBtn.title = kind === 'text'
+    ? 'Download a PDF with selectable text (⌘/Ctrl+S)'
+    : 'Download a PDF exactly like the preview (⌘/Ctrl+S)';
+}
+
+async function downloadPdf(kind = pdfKind()) {
   if (downloadBtn.disabled) return;
   const fileName = toPdfBaseName(fileNameInput.value);
   const idleContent = downloadBtn.innerHTML;
+  const setLabel = text => {
+    downloadBtn.innerHTML = `<span class="spinner"></span><span class="label">${text}</span>`;
+  };
   downloadBtn.disabled = true;
-  downloadBtn.innerHTML = '<span class="spinner"></span><span class="label">Generating…</span>';
+  setLabel('Generating…');
   try {
     await Promise.all([diagrams.settled(), math.settled()]);
-    await exportPdf(preview, {
-      fileName,
-      pageSize,
-      running: runningFromMeta(currentMeta),
-      vars: runningVars(),
-      prepare: copy => rasterizeDiagrams(copy, preview, zoom.factor),
-    });
-    if (store.get('imagePdfHint')) {
-      toast(`Downloaded ${fileName}.pdf`);
+    if (kind === 'text') {
+      const { exportTypstPdf } = await loadTypstExport();
+      const { bytes, notices } = await exportTypstPdf({
+        source: editor.value,
+        docStyle: settingsState.docStyle,
+        pageSize: slideMode ? 'Slides' : pageSize,
+        preview,
+        zoom: zoom.factor,
+        getAsset: getAssetBlob,
+        onProgress: setLabel,
+      });
+      downloadBlob(new Blob([bytes], { type: 'application/pdf' }), `${fileName}.pdf`);
+      toast(notices.length ? `Downloaded ${fileName}.pdf. ${notices.join('. ')}.` : `Downloaded ${fileName}.pdf`, { duration: notices.length ? 8000 : undefined });
     } else {
-      store.set('imagePdfHint', 'shown');
-      toast(`Downloaded ${fileName}.pdf. Its text isn't selectable; use Print → Save as PDF for that.`, { duration: 7000 });
+      await exportPdf(preview, {
+        fileName,
+        pageSize,
+        running: runningFromMeta(currentMeta),
+        vars: runningVars(),
+        prepare: copy => rasterizeDiagrams(copy, preview, zoom.factor),
+      });
+      toast(`Downloaded ${fileName}.pdf`);
     }
   } catch (err) {
     console.error(err);
-    toast('Could not generate the PDF. Try Print instead.');
+    if (kind === 'text') {
+      const line = /line (\d+)/i.exec(String(err?.message ?? err))?.[1];
+      toast(`Could not typeset this document${line ? ` (Typst line ${line})` : ''}.`, {
+        action: { label: 'Make the exact-preview PDF instead', onClick: () => downloadPdf('image') },
+        duration: 10000,
+      });
+    } else {
+      toast('Could not generate the PDF. Try Print instead.');
+    }
   } finally {
     downloadBtn.disabled = false;
     downloadBtn.innerHTML = idleContent;
   }
 }
 
-downloadBtn.addEventListener('click', downloadPdf);
+downloadBtn.addEventListener('click', () => downloadPdf());
+for (const id of ['exportTextBtn', 'exportImageBtn']) {
+  $(id).addEventListener('click', () => {
+    exportMenu.close();
+    store.set('pdfKind', $(id).dataset.kind);
+    showPdfKind();
+    downloadPdf($(id).dataset.kind);
+  });
+}
 $('printBtn').addEventListener('click', async () => {
+  exportMenu.close();
   await Promise.all([diagrams.settled(), math.settled()]);
   printDocument(toPdfBaseName(fileNameInput.value));
 });
+$('exportMdBtn').addEventListener('click', () => {
+  exportMenu.close();
+  library.saveMarkdown();
+});
+$('exportShareBtn').addEventListener('click', () => {
+  exportMenu.close();
+  $('shareBtn').click();
+});
+showPdfKind();
 
 document.addEventListener('keydown', e => {
   // Alt/⌥ + 1-3 switch views; e.code because ⌥+digit types a symbol on macOS

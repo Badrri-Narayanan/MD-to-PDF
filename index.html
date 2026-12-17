@@ -120,12 +120,39 @@
         </div>
       </div>
     </div>
-    <button class="btn" id="printBtn" title="Print, or save a PDF with selectable text via the print dialog">
-      <svg class="icon"><use href="#i-print"/></svg><span class="label">Print</span>
-    </button>
-    <button class="btn primary" id="downloadBtn" title="Download the preview as a PDF (⌘/Ctrl+S). The text in this PDF is an image; use Print → Save as PDF for selectable text.">
-      <svg class="icon"><use href="#i-download"/></svg><span class="label">Download PDF</span>
-    </button>
+    <div class="export-menu">
+      <div class="split-btn">
+        <button class="btn primary" id="downloadBtn" title="Download PDF (⌘/Ctrl+S)">
+          <svg class="icon"><use href="#i-download"/></svg><span class="label">Download PDF</span>
+        </button>
+        <button class="btn primary caret" id="exportMenuBtn" aria-label="More ways to export" aria-expanded="false" aria-controls="exportPanel">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div class="popover export-panel chrome" id="exportPanel" role="menu" aria-label="Export" hidden>
+        <button class="export-item" id="exportTextBtn" role="menuitemradio" data-kind="text">
+          <b>PDF with selectable text</b>
+          <small>Typeset as real text, with bookmarks and exact page numbers. Line and page breaks differ from the preview.</small>
+        </button>
+        <button class="export-item" id="exportImageBtn" role="menuitemradio" data-kind="image">
+          <b>PDF exactly like the preview</b>
+          <small>Matches the preview page for page. Its text isn't selectable.</small>
+        </button>
+        <hr>
+        <button class="export-item" id="printBtn" role="menuitem">
+          <b>Print…</b>
+          <small>Print, or Save as PDF from the dialog</small>
+        </button>
+        <button class="export-item" id="exportMdBtn" role="menuitem">
+          <b>Markdown (.md)</b>
+          <small>⌘/Ctrl+Shift+S</small>
+        </button>
+        <button class="export-item" id="exportShareBtn" role="menuitem">
+          <b>Copy share link</b>
+          <small>The document travels inside the link</small>
+        </button>
+      </div>
+    </div>
   </div>
 </header>
 

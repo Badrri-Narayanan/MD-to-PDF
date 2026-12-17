@@ -32,6 +32,11 @@ export async function imageUrl(id) {
   return url;
 }
 
+/** A stored image's data, or null. */
+export async function getAssetBlob(id) {
+  return (db && (await db.get('assets', id))?.blob) ?? null;
+}
+
 /** Frees the object URLs, e.g. when switching documents. */
 export function releaseImageUrls() {
   urls.forEach(url => URL.revokeObjectURL(url));

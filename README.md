@@ -62,8 +62,13 @@ slide aloud and move on when it's done.
 
 ### Preview, export and reading aloud
 
-- **Download PDF** (<kbd>⌘/Ctrl</kbd>+<kbd>S</kbd>) saves the preview exactly as shown;
-  **Print → Save as PDF** gives selectable, searchable text
+- **Download PDF** (<kbd>⌘/Ctrl</kbd>+<kbd>S</kbd>) makes the kind of PDF you last chose from its menu:
+  - **PDF with selectable text** (the default): typeset with [Typst](https://typst.app) in the browser,
+    with real fonts, PDF bookmarks for headings, native footnotes and exact `[[toc]]` page numbers.
+    It is laid out by a different engine, so its line and page breaks differ from the preview.
+    The first one downloads the typesetter (about 11 MB) and fonts (4 MB) once
+  - **PDF exactly like the preview**: matches the preview page for page, but its text is an image
+  - **Print…**, **Markdown (.md)** and **Copy share link** are in the same menu
 - **Read aloud** with the browser's voices: sentence by sentence, highlighting the word being
   spoken, with voice and speed controls, previous/next block, and lock-screen and media-key
   controls. Double-click any word, or press the play button beside a paragraph, to start there
@@ -94,8 +99,9 @@ npm run dev      # http://localhost:5173
 
 Run `npx playwright install chromium` once before the first `npm run test:e2e`.
 
-The site loads heavy parts only when they're needed: the PDF exporter on the first download,
-Mermaid on the first diagram, KaTeX on the first formula. Fonts are bundled, so the app makes no
+The site loads heavy parts only when they're needed: the PDF exporters on the first download,
+the Typst typesetter and its fonts on the first selectable-text PDF, Mermaid on the first
+diagram, KaTeX on the first formula. Fonts are bundled, so the app makes no
 requests to other sites.
 
 ## Deployment
@@ -120,7 +126,8 @@ src/
     patch.js             Which blocks changed between renders
     slides.js            Grouping blocks into slides
     chart.js             ```chart tables → Mermaid; diagram-theme.js: Mermaid colours per style
-    pdf.js, running.js   PDF export, headers/footers and the print @page rule
+    pdf.js, running.js   Image PDF export, headers/footers and the print @page rule
+    typst/               Selectable-text PDF: Markdown tokens → Typst, templates per style, compiler
     page.js, page-breaks.js, toc.js   Page sizes, where pages break, page numbers for [[toc]]
     db.js, doc-store.js, library.js   IndexedDB, documents and snapshots
     assets.js            Pasted images stored in the browser
@@ -143,6 +150,7 @@ src/
     app.css              Application chrome
     document.css         Document styles shared by preview, PDF and print
     slides.css           Slides and the presenter
+public/fonts/typst/      Font files for the Typst export (SIL Open Font License; licences beside them)
 tests/                   Vitest + jsdom unit tests
 e2e/                     Playwright tests that export and read real PDFs
 scripts/check-size.js    First-visit JavaScript budget
@@ -150,8 +158,11 @@ scripts/check-size.js    First-visit JavaScript budget
 
 ## Limitations
 
-- **Download PDF** renders the page to images, so its text isn't selectable (headers and footers
-  are real text). Use **Print → Save as PDF** for selectable, searchable text.
+- **PDF exactly like the preview** renders the page to images, so its text isn't selectable
+  (headers and footers are real text). The selectable-text PDF and Print don't have this problem.
+- **PDF with selectable text**: diagrams, charts, formulas and emoji are embedded as sharp images
+  rather than text, raw HTML other than page breaks is left out, and images from other sites are
+  included only if those sites allow it. It isn't available in the one-file offline build.
 - **Headers and footers in print** use CSS page margin boxes, which recent Chromium-based browsers
   support; other browsers print without them. The downloaded PDF always has them.
 - **Charts**: Mermaid draws bar series on top of each other, so in a bar chart the first series is

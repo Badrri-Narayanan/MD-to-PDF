@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { download, headerPageCount, openApp, printPdf, readPdf, setMarkdown } from './helpers.js';
+import { headerPageCount, openApp, printPdf, readPdf, setMarkdown, downloadImagePdf } from './helpers.js';
 
 const DOC = `# Diagrams
 
@@ -38,7 +38,7 @@ test('diagrams, charts and math render, and export to both PDFs', async ({ page 
   expect(printed.text).toContain('Write Markdown'); // diagram labels stay vector text when printed
 
   const expected = await headerPageCount(page);
-  const file = await download(page, () => page.locator('#downloadBtn').click());
+  const file = await downloadImagePdf(page);
   const image = await readPdf(file.path);
   expect(image.numPages).toBe(expected);
 });

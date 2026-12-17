@@ -336,6 +336,20 @@ body.resizing .preview-scroll, body.resizing #editor { pointer-events: none; }
   animation: pop .15s ease-out;
 }
 .popover[hidden] { display: none; }
+.export-panel { left: auto; right: 0; width: 330px; gap: 2px; padding: 6px; }
+.export-panel hr { border: 0; border-top: 1px solid var(--border); margin: 4px 6px; }
+.export-item {
+  display: block; width: 100%; text-align: left; border: 0; background: none; cursor: pointer; color: var(--text);
+  padding: 8px 10px; border-radius: 9px; font: inherit;
+}
+.export-item b { display: block; font-size: 13px; font-weight: 600; }
+.export-item small { display: block; color: var(--muted); font-size: 11.5px; line-height: 1.4; margin-top: 1px; }
+.export-item:hover, .export-item:focus-visible { background: var(--hover); outline: none; }
+.export-item[aria-checked="true"] b::after { content: " · default"; color: var(--accent-1); font-weight: 500; }
+.export-item[hidden] { display: none; }
+.split-btn { display: inline-flex; }
+.split-btn #downloadBtn { border-radius: 10px 0 0 10px; }
+.split-btn .caret { border-radius: 0 10px 10px 0; padding: 8px 7px; border-left: 1px solid rgba(255, 255, 255, .35); }
 .btn.small { padding: 6px 10px; font-size: 12px; gap: 6px; border-radius: 8px; }
 .btn.small svg.icon { width: 14px; height: 14px; }
 .library-actions { display: flex; gap: 6px; flex-wrap: wrap; }

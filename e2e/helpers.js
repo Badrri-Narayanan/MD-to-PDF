@@ -52,3 +52,9 @@ export async function printPdf(page) {
 export function headerPageCount(page) {
   return page.locator('#pageCount').textContent().then(t => Number.parseInt(t, 10));
 }
+
+/** Downloads the PDF that matches the preview page for page (the image PDF). */
+export async function downloadImagePdf(page) {
+  await page.locator('#exportMenuBtn').click();
+  return download(page, () => page.locator('#exportImageBtn').click());
+}
