@@ -22,11 +22,24 @@ export function insertText(editor, text, { start = editor.selectionStart, end = 
  * trap keyboard users, so pressing Escape first lets the next Tab move focus on as usual.
  */
 export function initEditor({ editor, onChange, debounceMs = 120 }) {
-  let timer;
+  let timer = 0;
   editor.addEventListener('input', () => {
     clearTimeout(timer);
-    timer = setTimeout(onChange, debounceMs);
+    timer = setTimeout(() => {
+      timer = 0;
+      onChange();
+    }, debounceMs);
   });
+  // Leaving the page: apply the last keystrokes now, so autosave sees them. Registered before
+  // the library's own handlers, which then save.
+  const flushPending = () => {
+    if (!timer) return;
+    clearTimeout(timer);
+    timer = 0;
+    onChange();
+  };
+  addEventListener('pagehide', flushPending);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flushPending(); });
 
   let escaped = false;
   editor.addEventListener('keydown', e => {
@@ -48,6 +61,7 @@ export function initEditor({ editor, onChange, debounceMs = 120 }) {
     /** Runs the pending change callback now instead of after the debounce. */
     flush() {
       clearTimeout(timer);
+      timer = 0;
       onChange();
     },
   };

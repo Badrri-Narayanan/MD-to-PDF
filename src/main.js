@@ -38,6 +38,10 @@ import { createMathHydrator } from './ui/math.js';
 import { diagramTheme } from './lib/diagram-theme.js';
 import { rasterizeDiagrams } from './lib/svg-raster.js';
 import { initDiagramEditor } from './ui/diagram-editor.js';
+import { initSmartPaste } from './ui/paste.js';
+import { createLocalImageHydrator } from './ui/local-images.js';
+import { createChooser } from './ui/choice.js';
+import { collectGarbage, embedLocalImages, referencedIds, releaseImageUrls, setAssetDb } from './lib/assets.js';
 import SAMPLE from './sample.md?raw';
 
 const RENDER_DEBOUNCE_MS = 120;
@@ -56,7 +60,8 @@ const phoneLayout = matchMedia(PHONE_QUERY);
 const store = createStore('md2pdf.');
 const diagrams = createDiagramHydrator({ getTheme: () => diagramTheme(settingsState.docStyle) });
 const math = createMathHydrator();
-const previewDoc = createPreview({ el: preview, hydrators: [diagrams, math] });
+const previewDoc = createPreview({ el: preview, hydrators: [diagrams, math, createLocalImageHydrator()] });
+const choose = createChooser($('choiceDialog'));
 let currentMeta = {};
 const docLinks = createDocLinks({ preview, getDepth: () => tocDepth(currentMeta) });
 previewDoc.addAfterUpdate(() => docLinks.afterUpdate());
@@ -182,8 +187,11 @@ initDiagramEditor({
   getFileName: () => toPdfBaseName(fileNameInput.value),
 });
 
+initSmartPaste({ editor, isEnabled: () => settingsState.smartPaste !== 'off', toast });
+
 /** Shows other content in the editor: another document, or (undoably) a restored version. */
 function setContent(content, { undoable = false } = {}) {
+  if (!undoable) releaseImageUrls();
   if (undoable) {
     insertText(editor, content, { start: 0, end: editor.value.length });
     editor.setSelectionRange(0, 0);
@@ -283,6 +291,7 @@ const settings = initSettings({
     theme: 'system',
     sync: 'on',
     breaks: 'on',
+    smartPaste: 'on',
   },
   onChange: applySetting,
 });
@@ -367,8 +376,31 @@ phoneLayout.addEventListener('change', () => {
   scrollSync.refresh();
 });
 
+const embedChoice = new Map(); // document id -> whether Save .md embeds its pasted images
+
+/** Before saving Markdown: pasted images either go into the file or stay as local: links. */
+async function prepareForSave(text) {
+  if (!referencedIds(text).size) return text;
+  const id = library.current.id;
+  if (!embedChoice.has(id)) {
+    const embed = await choose({
+      title: 'Pasted images',
+      text: 'This document has images you pasted, which are stored in this browser. Put them inside the Markdown file so it works anywhere, or keep links that only work here?',
+      options: [
+        { label: 'Keep local links', value: false },
+        { label: 'Put images in the file', value: true, primary: true },
+      ],
+    });
+    if (embed === null) throw new DOMException('Cancelled', 'AbortError');
+    embedChoice.set(id, embed);
+  }
+  return embedChoice.get(id) ? embedLocalImages(text) : text;
+}
+
+const db = await openDb();
+setAssetDb(db);
 library = await initLibrary({
-  db: await openDb(),
+  db,
   store,
   editor,
   fileNameInput,
@@ -384,9 +416,16 @@ library = await initLibrary({
   },
   onSwitch: setContent,
   renderHtml: content => blocksToHtml(parseDocument(content).blocks),
+  prepareForSave,
+  // After saving: delete pasted images that no document or snapshot refers to any more
+  onSaved: async () => {
+    const texts = [...(await library.all()).map(d => d.content), ...(await library.allSnapshots()).map(x => x.content)];
+    await collectGarbage(texts);
+  },
   getMeta: () => currentMeta,
 });
 $('saveMdBtn').addEventListener('click', () => library.saveMarkdown());
+
 
 editor.value = library.initialContent;
 render();

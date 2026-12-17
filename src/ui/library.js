@@ -16,7 +16,7 @@ const TAB_ID = newId();
  */
 export async function initLibrary({
   db, store, editor, fileNameInput, toast, banner, sample, elements,
-  onSwitch, renderHtml, getMeta = () => ({}), prepareForSave = text => text,
+  onSwitch, renderHtml, getMeta = () => ({}), prepareForSave = text => text, onSaved = async () => {},
 }) {
   const { button, panel, list, newBtn, historyDialog } = elements;
 
@@ -30,6 +30,20 @@ export async function initLibrary({
     currentId: store.get('currentDoc'),
     titleOf: content => titleFrom(content),
   });
+
+  // IndexedDB writes started while the page unloads can be lost, so the last edit is also
+  // kept in localStorage on the way out and applied here if it is newer
+  try {
+    const pending = JSON.parse(store.get('pendingEdit') || 'null');
+    const doc = pending && loaded.docs.find(d => d.id === pending.id);
+    if (doc && pending.at > doc.updatedAt && pending.content !== doc.content) {
+      Object.assign(doc, { content: pending.content, title: pending.title, titleLocked: pending.titleLocked });
+      await docs.save(doc);
+    }
+  } catch {
+    // A malformed entry is ignored
+  }
+  store.remove('pendingEdit');
 
   let current = loaded.current;
   let saveTimer = 0;
@@ -280,7 +294,12 @@ export async function initLibrary({
     ]);
   });
 
-  const flushNow = () => { if (saveTimer) persist(); };
+  const flushNow = () => {
+    if (!saveTimer) return;
+    const { id, content, title, titleLocked } = current;
+    store.set('pendingEdit', JSON.stringify({ id, content, title, titleLocked, at: Date.now() }));
+    persist();
+  };
   document.addEventListener('visibilitychange', () => { if (document.hidden) flushNow(); });
   addEventListener('pagehide', flushNow);
 
@@ -306,17 +325,24 @@ export async function initLibrary({
     create,
     snapshot: reason => docs.snapshot(current.id, current.content, reason),
     async saveMarkdown({ saveAs = false } = {}) {
-      await flush();
-      const text = await prepareForSave(current.content);
-      const result = await saveText(text, { handle: saveAs ? null : current.fileHandle, suggestedName: `${current.title || 'document'}.md` });
-      if (!result) return;
-      if (result === 'downloaded') {
-        toast(`Downloaded ${current.title}.md`);
-        return;
+      try {
+        await flush();
+        const text = await prepareForSave(current.content);
+        const result = await saveText(text, { handle: saveAs ? null : current.fileHandle, suggestedName: `${current.title || 'document'}.md` });
+        if (!result) return;
+        if (result === 'downloaded') {
+          toast(`Downloaded ${current.title}.md`);
+        } else {
+          current.fileHandle = result;
+          await persist();
+          toast(`Saved ${result.name}`);
+        }
+        await onSaved();
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+        console.error(err);
+        toast('Could not save the file');
       }
-      current.fileHandle = result;
-      await persist();
-      toast(`Saved ${result.name}`);
     },
     /** Every document, for features that work across the library (e.g. image clean-up). */
     all: () => docs.list(),

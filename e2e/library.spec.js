@@ -62,3 +62,14 @@ test('Save .md downloads the Markdown where files cannot be saved in place', asy
   const saved = await download(page, () => page.locator('#saveMdBtn').click());
   expect(saved.name).toBe('Saved doc.md');
 });
+
+test('the last keystrokes survive closing the tab straight away', async ({ page }) => {
+  await openApp(page, '# A');
+  await page.locator('#editor').evaluate(el => {
+    el.focus();
+    el.setSelectionRange(el.value.length, el.value.length);
+    document.execCommand('insertText', false, ' typed');
+  });
+  await page.reload();
+  await expect(page.locator('#preview h1')).toHaveText('A typed');
+});

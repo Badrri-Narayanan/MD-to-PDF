@@ -32,6 +32,7 @@
 .doc th:not([align]) { text-align: left; }
 .doc th { background: #f5f3ff; font-family: "Inter Variable", sans-serif; font-weight: 600; }
 .doc tr:nth-child(even) td { background: #fafafa; }
+.doc img.missing-image { display: inline-block; min-width: 8em; min-height: 3em; padding: .5em; border: 1px dashed #d1d5db; color: #6b7280; font-size: .85em; }
 .doc img { max-width: 100%; break-inside: avoid; page-break-inside: avoid; }
 .doc hr { border: 0; border-top: 1px solid #e5e7eb; margin: 2em 0; }
 .doc li:has(> input[type=checkbox]) { list-style: none; margin-left: -1.3em; }

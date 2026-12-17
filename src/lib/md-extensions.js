@@ -96,6 +96,12 @@ function diagramPlaceholder(kind, source) {
 
 useMarkdownExtension({
   renderer: {
+    // Images pasted into the editor are stored in the browser and referenced as local:<id>;
+    // a hydrator gives them a URL
+    image({ href, text }) {
+      if (!href?.startsWith('local:')) return false;
+      return `<img data-local="${escapeHtml(href.slice(6))}" alt="${escapeHtml(text)}">`;
+    },
     code(token) {
       const lang = (token.lang || '').trim().split(/\s+/)[0].toLowerCase();
       return DIAGRAM_LANGS.includes(lang) ? diagramPlaceholder(lang, token.text) : false;

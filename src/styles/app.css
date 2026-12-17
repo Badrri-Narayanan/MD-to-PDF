@@ -382,6 +382,11 @@ body.resizing .preview-scroll, body.resizing #editor { pointer-events: none; }
 .history-preview { overflow: auto; max-height: 65vh; padding: 20px 28px; background: #fff; color: #1f2328; font-size: 10pt; }
 .history-empty { color: var(--muted); font-size: 12.5px; padding: 6px 10px; }
 
+.choice-dialog { width: min(460px, calc(100vw - 32px)); }
+.choice-body { padding: 18px 20px 4px; }
+.choice-body h2 { margin: 0 0 8px; font-size: 15px; }
+.choice-body p { margin: 0; color: var(--muted); line-height: 1.5; }
+.choice-dialog .dialog-foot { border-top: 0; }
 .diagram-edit-btn {
   position: absolute; z-index: 2; display: inline-flex; align-items: center; gap: 4px;
   padding: 4px 9px 4px 7px; border-radius: 999px; border: 1px solid var(--border); cursor: pointer;

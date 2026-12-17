@@ -11,6 +11,13 @@ export function createStore(prefix, getBackend = () => globalThis.localStorage) 
         return null;
       }
     },
+    remove(key) {
+      try {
+        getBackend().removeItem(prefix + key);
+      } catch {
+        // Storage unavailable
+      }
+    },
     set(key, value) {
       try {
         getBackend().setItem(prefix + key, value);

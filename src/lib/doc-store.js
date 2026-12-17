@@ -1,7 +1,13 @@
 import { newId, snapshotsToPrune, sortDocs } from './library.js';
 
 /** Documents and their snapshots, stored in IndexedDB (see db.js). */
-export function createDocStore(db, { now = Date.now } = {}) {
+export function createDocStore(db, { now: clock = Date.now } = {}) {
+  // Strictly increasing, so documents saved in the same millisecond still sort by recency
+  let last = 0;
+  const now = () => {
+    last = Math.max(clock(), last + 1);
+    return last;
+  };
   return {
     async list() {
       return sortDocs(await db.getAll('docs'));

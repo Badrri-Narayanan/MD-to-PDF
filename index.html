@@ -115,6 +115,7 @@
         <div class="setting toggles">
           <label class="toggle setting-sync"><input type="checkbox" name="sync"><span class="switch"></span><span><b>Scroll sync</b><small>Keep editor and preview aligned in Split view</small></span></label>
           <label class="toggle"><input type="checkbox" name="breaks"><span class="switch"></span><span><b>Page breaks</b><small>Show where PDF pages will break</small></span></label>
+          <label class="toggle"><input type="checkbox" name="smartPaste"><span class="switch"></span><span><b>Smart paste</b><small>Turn pasted tables, formatting and images into Markdown</small></span></label>
         </div>
       </div>
     </div>
@@ -218,6 +219,14 @@
 </div>
 <div class="toast chrome" id="toast" role="status" aria-live="polite"></div>
 <div class="banner chrome" id="banner" role="alert" hidden></div>
+
+<dialog class="dialog choice-dialog chrome" id="choiceDialog" aria-labelledby="choiceTitle">
+  <div class="choice-body">
+    <h2 class="choice-title" id="choiceTitle"></h2>
+    <p class="choice-message"></p>
+  </div>
+  <footer class="dialog-foot choice-buttons"></footer>
+</dialog>
 
 <dialog class="dialog diagram-dialog chrome" id="diagramDialog" aria-labelledby="diagramDialogTitle">
   <header class="dialog-head">
