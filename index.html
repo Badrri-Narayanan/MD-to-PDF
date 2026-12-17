@@ -24,6 +24,14 @@
   <symbol id="i-fit-page" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="1.5"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol>
   <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></symbol>
   <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><rect x="16.5" y="5" width="2.5" height="14" rx="1"/><path d="M5 6.2v11.6a1 1 0 0 0 1.5.86L15 13.3a1.5 1.5 0 0 0 0-2.6L6.5 5.34A1 1 0 0 0 5 6.2z"/></symbol>
+  <symbol id="i-docs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h9a2 2 0 0 1 2 2v12"/><path d="M15 7H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4L8 20H4v-4z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8M7 21v-7h10v7"/></symbol>
+  <symbol id="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 12v6M9 15h6"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
 </svg>
 
 <header class="topbar chrome">
@@ -35,14 +43,26 @@
     </div>
   </div>
   <div class="actions">
-    <button class="btn" id="importBtn" title="Import a Markdown file (⌘/Ctrl+O)">
-      <svg class="icon"><use href="#i-upload"/></svg><span class="label">Import .md</span>
+    <div class="library">
+      <button class="btn" id="libraryBtn" title="Documents" aria-expanded="false" aria-controls="libraryPanel">
+        <svg class="icon"><use href="#i-docs"/></svg><span class="label">Documents</span>
+      </button>
+      <div class="popover library-panel chrome" id="libraryPanel" role="dialog" aria-label="Documents" hidden>
+        <div class="library-actions">
+          <button class="btn small" id="newDocBtn"><svg class="icon"><use href="#i-new"/></svg>New</button>
+          <button class="btn small" id="saveMdBtn" title="Save as Markdown (⌘/Ctrl+Shift+S)"><svg class="icon"><use href="#i-save"/></svg>Save .md</button>
+          <button class="btn small" id="shareBtn" title="Copy a link that contains this document"><svg class="icon"><use href="#i-link"/></svg>Share link</button>
+        </div>
+        <ul class="doc-list" id="docList"></ul>
+      </div>
+    </div>
+    <button class="btn" id="importBtn" title="Open Markdown files as new documents (⌘/Ctrl+O)">
+      <svg class="icon"><use href="#i-upload"/></svg><span class="label">Open .md</span>
     </button>
-    <input type="file" id="fileInput" accept=".md,.markdown,.mdown,.txt,text/markdown" hidden>
-    <label class="field" title="PDF file name">
+    <input type="file" id="fileInput" accept=".md,.markdown,.mdown,.txt,text/markdown" multiple hidden>
+    <label class="field" title="Document name, also used for file names">
       <svg class="icon"><use href="#i-file"/></svg>
-      <input type="text" id="fileName" value="document" aria-label="PDF file name">
-      <span class="suffix">.pdf</span>
+      <input type="text" id="fileName" value="document" aria-label="Document name">
     </label>
     <div class="settings">
       <button class="btn icon-only" id="settingsBtn" title="Settings" aria-label="Settings" aria-expanded="false" aria-controls="settingsPanel">
@@ -194,6 +214,21 @@
   </div>
 </div>
 <div class="toast chrome" id="toast" role="status" aria-live="polite"></div>
+<div class="banner chrome" id="banner" role="alert" hidden></div>
+
+<dialog class="dialog history-dialog chrome" id="historyDialog" aria-labelledby="historyTitle">
+  <header class="dialog-head">
+    <h2 class="history-title" id="historyTitle">History</h2>
+    <button class="btn small" data-action="close">Close</button>
+  </header>
+  <div class="history-body">
+    <ul class="history-list"></ul>
+    <article class="history-preview doc"></article>
+  </div>
+  <footer class="dialog-foot">
+    <button class="btn primary" data-action="restore" disabled>Restore this version</button>
+  </footer>
+</dialog>
 
 <script type="module" src="/src/main.js"></script>
 </body>

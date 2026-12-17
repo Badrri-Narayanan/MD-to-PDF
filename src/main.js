@@ -9,7 +9,7 @@ import './styles/document.css';
 import { renderBlocks } from './lib/markdown.js';
 import { formatStats } from './lib/stats.js';
 import { createStore } from './lib/storage.js';
-import { stripMarkdownExtension, toPdfBaseName } from './lib/files.js';
+import { toPdfBaseName } from './lib/files.js';
 import { exportPdf, printDocument } from './lib/pdf.js';
 import { pageMetrics } from './lib/page.js';
 import { PHONE_QUERY } from './lib/breakpoints.js';
@@ -24,7 +24,11 @@ import { initPageGuides } from './ui/page-guides.js';
 import { initOutline } from './ui/outline.js';
 import { initScrollSync } from './ui/scroll-sync.js';
 import { createPreview } from './ui/preview.js';
-import { initEditor } from './ui/editor.js';
+import { initEditor, insertText } from './ui/editor.js';
+import { initLibrary } from './ui/library.js';
+import { createBanner } from './ui/banner.js';
+import { openDb } from './lib/db.js';
+import { renderMarkdown } from './lib/markdown.js';
 import SAMPLE from './sample.md?raw';
 
 const RENDER_DEBOUNCE_MS = 120;
@@ -122,14 +126,30 @@ initOutline({
   onReadSection: reader && ((start, end) => reader.playFrom(start, end)),
 });
 
+let library = null; // created below, once the stored documents are loaded
+
 function render() {
   previewDoc.update(renderBlocks(editor.value));
   reader?.resync();
   $('stats').textContent = formatStats(editor.value);
-  store.set('content', editor.value);
+  library?.noteEdit(editor.value);
 }
 
-initEditor({ editor, onChange: render, debounceMs: RENDER_DEBOUNCE_MS });
+const editorCtl = initEditor({ editor, onChange: render, debounceMs: RENDER_DEBOUNCE_MS });
+
+/** Shows other content in the editor: another document, or (undoably) a restored version. */
+function setContent(content, { undoable = false } = {}) {
+  if (undoable) {
+    insertText(editor, content, { start: 0, end: editor.value.length });
+    editor.setSelectionRange(0, 0);
+    editorCtl.flush();
+  } else {
+    editor.value = content;
+    render();
+  }
+  editor.scrollTop = 0;
+  previewScroll.scrollTop = 0;
+}
 
 function applySetting(name, value) {
   settingsState[name] = value;
@@ -198,11 +218,9 @@ document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', (
 const importer = initImport({
   button: $('importBtn'),
   input: $('fileInput'),
-  onImport(text, file) {
-    editor.value = text;
-    fileNameInput.value = stripMarkdownExtension(file.name);
-    render();
-    toast(`Imported ${file.name}`);
+  async onImport(entries) {
+    await library.importFiles(entries);
+    toast(entries.length === 1 ? `Opened ${entries[0].name}` : `Opened ${entries.length} files as new documents`);
   },
   onReject: file => toast(`"${file.name}" doesn't look like a Markdown file`),
 });
@@ -237,7 +255,10 @@ document.addEventListener('keydown', e => {
   }
   if (!(e.metaKey || e.ctrlKey)) return;
   const key = e.key.toLowerCase();
-  if (key === 's') {
+  if (key === 's' && e.shiftKey) {
+    e.preventDefault();
+    library.saveMarkdown();
+  } else if (key === 's') {
     e.preventDefault();
     downloadPdf();
   } else if (key === 'o') {
@@ -251,5 +272,25 @@ phoneLayout.addEventListener('change', () => {
   scrollSync.refresh();
 });
 
-editor.value = store.get('content') ?? SAMPLE;
+library = await initLibrary({
+  db: await openDb(),
+  store,
+  editor,
+  fileNameInput,
+  toast,
+  banner: createBanner($('banner')),
+  sample: SAMPLE,
+  elements: {
+    button: $('libraryBtn'),
+    panel: $('libraryPanel'),
+    list: $('docList'),
+    newBtn: $('newDocBtn'),
+    historyDialog: $('historyDialog'),
+  },
+  onSwitch: setContent,
+  renderHtml: renderMarkdown,
+});
+$('saveMdBtn').addEventListener('click', () => library.saveMarkdown());
+
+editor.value = library.initialContent;
 render();

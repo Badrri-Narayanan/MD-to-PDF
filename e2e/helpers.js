@@ -2,17 +2,11 @@ import { readFile } from 'node:fs/promises';
 import { expect } from '@playwright/test';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 
-/** Opens the app with an empty library and, when given, the Markdown to show. */
+/** Opens the app and, when given, replaces the first document's text. */
 export async function openApp(page, markdown) {
   const requests = [];
   page.on('request', req => requests.push(req.url()));
-  await page.goto('/');
-  await page.evaluate(() => new Promise(resolve => {
-    localStorage.clear();
-    const del = indexedDB.deleteDatabase('md2pdf');
-    del.onsuccess = del.onerror = del.onblocked = () => resolve();
-  }));
-  await page.reload();
+  await page.goto('/'); // every test runs in a fresh browser profile, so the library starts empty
   await expect(page.locator('#preview h1').first()).toBeVisible();
   if (markdown !== undefined) await setMarkdown(page, markdown);
   return { requests };
