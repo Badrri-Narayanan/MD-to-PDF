@@ -41,3 +41,11 @@ describe('indexOfBlock', () => {
     expect(indexOfBlock(collectBlocks(root), root.querySelector('code'))).toBe(-1);
   });
 });
+
+describe('speech exclusions', () => {
+  it('skips footnote markers and the table of contents', () => {
+    const root = document.createElement('div');
+    root.innerHTML = '<nav class="toc"><ol><li>Intro 1</li></ol></nav><p>Text<sup class="fn-ref"><a>1</a></sup> more</p>';
+    expect(collectBlocks(root).map(b => b.text)).toEqual(['Text more']);
+  });
+});

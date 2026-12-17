@@ -4,9 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Markdown to PDF</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%237c5cff'/%3E%3Cpath d='M8 12.5l2.5 2.5 5-5' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 </head>
 <body data-view="edit">
 
@@ -27,6 +25,16 @@
   <symbol id="i-fit-page" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="1.5"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol>
   <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></symbol>
   <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><rect x="16.5" y="5" width="2.5" height="14" rx="1"/><path d="M5 6.2v11.6a1 1 0 0 0 1.5.86L15 13.3a1.5 1.5 0 0 0 0-2.6L6.5 5.34A1 1 0 0 0 5 6.2z"/></symbol>
+  <symbol id="i-docs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h9a2 2 0 0 1 2 2v12"/><path d="M15 7H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4L8 20H4v-4z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8M7 21v-7h10v7"/></symbol>
+  <symbol id="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 12v6M9 15h6"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+  <symbol id="i-diagram" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="6" rx="1"/><rect x="14" y="15" width="7" height="6" rx="1"/><path d="M6.5 9v4a2 2 0 0 0 2 2H14"/></symbol>
+  <symbol id="i-present" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v4M8 21h8M10 8.5v5l4-2.5z"/></symbol>
 </svg>
 
 <header class="topbar chrome">
@@ -38,14 +46,26 @@
     </div>
   </div>
   <div class="actions">
-    <button class="btn" id="importBtn" title="Import a Markdown file (⌘/Ctrl+O)">
-      <svg class="icon"><use href="#i-upload"/></svg><span class="label">Import .md</span>
+    <div class="library">
+      <button class="btn" id="libraryBtn" title="Documents" aria-expanded="false" aria-controls="libraryPanel">
+        <svg class="icon"><use href="#i-docs"/></svg><span class="label">Documents</span>
+      </button>
+      <div class="popover library-panel chrome" id="libraryPanel" role="dialog" aria-label="Documents" hidden>
+        <div class="library-actions">
+          <button class="btn small" id="newDocBtn"><svg class="icon"><use href="#i-new"/></svg>New</button>
+          <button class="btn small" id="saveMdBtn" title="Save as Markdown (⌘/Ctrl+Shift+S)"><svg class="icon"><use href="#i-save"/></svg>Save .md</button>
+          <button class="btn small" id="shareBtn" title="Copy a link that contains this document"><svg class="icon"><use href="#i-link"/></svg>Share link</button>
+        </div>
+        <ul class="doc-list" id="docList"></ul>
+      </div>
+    </div>
+    <button class="btn" id="importBtn" title="Open Markdown files as new documents (⌘/Ctrl+O)">
+      <svg class="icon"><use href="#i-upload"/></svg><span class="label">Open .md</span>
     </button>
-    <input type="file" id="fileInput" accept=".md,.markdown,.mdown,.txt,text/markdown" hidden>
-    <label class="field" title="PDF file name">
+    <input type="file" id="fileInput" accept=".md,.markdown,.mdown,.txt,text/markdown" multiple hidden>
+    <label class="field" title="Document name, also used for file names">
       <svg class="icon"><use href="#i-file"/></svg>
-      <input type="text" id="fileName" value="document" aria-label="PDF file name">
-      <span class="suffix">.pdf</span>
+      <input type="text" id="fileName" value="document" aria-label="Document name">
     </label>
     <div class="settings">
       <button class="btn icon-only" id="settingsBtn" title="Settings" aria-label="Settings" aria-expanded="false" aria-controls="settingsPanel">
@@ -61,7 +81,7 @@
           </div>
         </fieldset>
         <fieldset class="setting">
-          <legend>Document style</legend>
+          <legend>Document style<span class="badge">Set by document</span></legend>
           <div class="style-cards">
             <label><input type="radio" name="docStyle" value="classic"><span class="card"><b class="sample sample-classic">Aa</b>Classic</span></label>
             <label><input type="radio" name="docStyle" value="github"><span class="card"><b class="sample sample-github">Aa</b>GitHub</span></label>
@@ -71,7 +91,7 @@
         </fieldset>
         <div class="setting-row">
           <fieldset class="setting">
-            <legend>Font</legend>
+            <legend>Font<span class="badge">Set by document</span></legend>
             <div class="segmented">
               <label title="Use the document style's font"><input type="radio" name="docFont" value="auto"><span>Auto</span></label>
               <label><input type="radio" name="docFont" value="serif"><span>Serif</span></label>
@@ -79,7 +99,7 @@
             </div>
           </fieldset>
           <fieldset class="setting">
-            <legend>Page</legend>
+            <legend>Page<span class="badge">Set by document</span></legend>
             <div class="segmented">
               <label><input type="radio" name="page" value="A4"><span>A4</span></label>
               <label><input type="radio" name="page" value="Letter"><span>Letter</span></label>
@@ -97,21 +117,53 @@
         <div class="setting toggles">
           <label class="toggle setting-sync"><input type="checkbox" name="sync"><span class="switch"></span><span><b>Scroll sync</b><small>Keep editor and preview aligned in Split view</small></span></label>
           <label class="toggle"><input type="checkbox" name="breaks"><span class="switch"></span><span><b>Page breaks</b><small>Show where PDF pages will break</small></span></label>
+          <label class="toggle"><input type="checkbox" name="smartPaste"><span class="switch"></span><span><b>Smart paste</b><small>Turn pasted tables, formatting and images into Markdown</small></span></label>
         </div>
       </div>
     </div>
-    <button class="btn" id="printBtn" title="Print, or save a PDF with selectable text via the print dialog">
-      <svg class="icon"><use href="#i-print"/></svg><span class="label">Print</span>
-    </button>
-    <button class="btn primary" id="downloadBtn" title="Download the preview as a PDF (⌘/Ctrl+S)">
-      <svg class="icon"><use href="#i-download"/></svg><span class="label">Download PDF</span>
-    </button>
+    <div class="export-menu">
+      <div class="split-btn">
+        <button class="btn primary" id="downloadBtn" title="Download PDF (⌘/Ctrl+S)">
+          <svg class="icon"><use href="#i-download"/></svg><span class="label">Download PDF</span>
+        </button>
+        <button class="btn primary caret" id="exportMenuBtn" aria-label="More ways to export" aria-expanded="false" aria-controls="exportPanel">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div class="popover export-panel chrome" id="exportPanel" role="menu" aria-label="Export" hidden>
+        <button class="export-item" id="exportTextBtn" role="menuitemradio" data-kind="text">
+          <b>PDF with selectable text</b>
+          <small>Typeset as real text, with bookmarks and exact page numbers. Line and page breaks differ from the preview.</small>
+        </button>
+        <button class="export-item" id="exportImageBtn" role="menuitemradio" data-kind="image">
+          <b>PDF exactly like the preview</b>
+          <small>Matches the preview page for page. Its text isn't selectable.</small>
+        </button>
+        <hr>
+        <button class="export-item" id="printBtn" role="menuitem">
+          <b>Print…</b>
+          <small>Print, or Save as PDF from the dialog</small>
+        </button>
+        <button class="export-item" id="exportMdBtn" role="menuitem">
+          <b>Markdown (.md)</b>
+          <small>⌘/Ctrl+Shift+S</small>
+        </button>
+        <button class="export-item" id="exportAudioBtn" role="menuitem" hidden>
+          <b>Audio (.wav)</b>
+          <small>Read by a voice that runs in your browser</small>
+        </button>
+        <button class="export-item" id="exportShareBtn" role="menuitem">
+          <b>Copy share link</b>
+          <small>The document travels inside the link</small>
+        </button>
+      </div>
+    </div>
   </div>
 </header>
 
 <nav class="tabs chrome" role="tablist">
-  <button class="tab active" data-view="edit" role="tab">Edit</button>
-  <button class="tab" data-view="preview" role="tab">Preview</button>
+  <button class="tab active" data-view="edit" role="tab" aria-selected="true">Edit</button>
+  <button class="tab" data-view="preview" role="tab" aria-selected="false">Preview</button>
 </nav>
 
 <main class="workspace">
@@ -119,8 +171,10 @@
     <div class="pane-head">
       <span class="pane-title"><span class="dot"></span>Markdown</span>
       <span class="stats" id="stats"></span>
+      <button class="ctrl-btn" id="insertDiagramBtn" title="Insert a diagram or chart" aria-label="Insert a diagram or chart"><svg class="icon"><use href="#i-diagram"/></svg></button>
     </div>
-    <textarea id="editor" spellcheck="false" aria-label="Markdown input"></textarea>
+    <textarea id="editor" spellcheck="false" aria-label="Markdown input" aria-describedby="editorHint"></textarea>
+    <p id="editorHint" class="sr-only">Tab indents and Shift+Tab outdents. Press Escape, then Tab, to move focus out of the editor.</p>
   </section>
 
   <div class="splitter chrome" id="splitter" role="separator" aria-orientation="vertical"
@@ -134,6 +188,7 @@
       </button>
       <span class="pane-title"><span class="dot"></span>Preview</span>
       <span class="stats" id="pageCount"></span>
+      <button class="btn small" id="presentBtn" hidden title="Present the slides full screen"><svg class="icon"><use href="#i-present"/></svg>Present</button>
       <div class="zoom" role="group" aria-label="Zoom">
         <button class="ctrl-btn" id="zoomOutBtn" aria-label="Zoom out" title="Zoom out (⌘/Ctrl −)"><svg class="icon"><use href="#i-minus"/></svg></button>
         <button class="zoom-level" id="zoomLevel" title="Reset to 100% (⌘/Ctrl 0)">100%</button>
@@ -153,6 +208,7 @@
           <article id="preview" class="doc paper"></article>
           <div class="page-guides chrome" id="pageGuides" aria-hidden="true"></div>
         </div>
+        <button class="diagram-edit-btn chrome" id="diagramEditBtn" hidden title="Edit this diagram (or double-click it)"><svg class="icon"><use href="#i-pencil"/></svg>Edit</button>
         <button class="start-btn chrome" id="startHereBtn" hidden aria-label="Read aloud from here" title="Read aloud from here">
           <svg><use href="#i-play"/></svg>
         </button>
@@ -188,6 +244,17 @@
   </section>
 </main>
 
+<div class="presenter chrome" id="presenter" tabindex="-1" role="dialog" aria-modal="true" aria-label="Presenter" hidden>
+  <div class="presenter-stage"></div>
+  <div class="presenter-bar">
+    <button data-action="prev" aria-label="Previous slide">‹</button>
+    <span class="presenter-count"></span>
+    <button data-action="next" aria-label="Next slide">›</button>
+    <button data-action="narrate" aria-pressed="false" title="Read each slide aloud and move on (N)">Narrate</button>
+    <button data-action="close" title="Esc">Exit</button>
+  </div>
+</div>
+
 <div class="drop-overlay chrome">
   <div class="drop-card">
     <svg><use href="#i-upload"/></svg>
@@ -196,6 +263,79 @@
   </div>
 </div>
 <div class="toast chrome" id="toast" role="status" aria-live="polite"></div>
+<div class="banner chrome" id="banner" role="alert" hidden></div>
+
+<dialog class="dialog audio-dialog chrome" id="audioDialog" aria-labelledby="audioTitle">
+  <div class="choice-body">
+    <h2 id="audioTitle">Export audio</h2>
+    <p>The document is read by a voice that runs in your browser and saved as a WAV file. The
+      first time, the voice (about 163 MB) is downloaded from Hugging Face and kept by your
+      browser. Your text never leaves this device.</p>
+    <div class="audio-options">
+      <label>Voice <select class="audio-voice"></select></label>
+      <label>Speed
+        <select class="audio-speed">
+          <option value="0.85">0.85×</option><option value="1" selected>1×</option>
+          <option value="1.15">1.15×</option><option value="1.3">1.3×</option>
+        </select>
+      </label>
+    </div>
+    <p class="audio-estimate"></p>
+    <p class="audio-lang-note" hidden>These voices speak English; other languages will sound wrong.</p>
+    <div class="audio-progress" hidden><div class="progress"><div class="progress-bar"></div></div></div>
+    <p class="audio-status" role="status" aria-live="polite"></p>
+  </div>
+  <footer class="dialog-foot">
+    <button class="btn" data-action="cancel">Close</button>
+    <button class="btn primary" data-action="start">Download the voice and save audio</button>
+  </footer>
+</dialog>
+
+<dialog class="dialog choice-dialog chrome" id="choiceDialog" aria-labelledby="choiceTitle">
+  <div class="choice-body">
+    <h2 class="choice-title" id="choiceTitle"></h2>
+    <p class="choice-message"></p>
+  </div>
+  <footer class="dialog-foot choice-buttons"></footer>
+</dialog>
+
+<dialog class="dialog diagram-dialog chrome" id="diagramDialog" aria-labelledby="diagramDialogTitle">
+  <header class="dialog-head">
+    <h2 class="diagram-dialog-title" id="diagramDialogTitle">Edit diagram</h2>
+    <label class="template-pick">Start from
+      <select class="diagram-templates"><option value="">a template…</option></select>
+    </label>
+  </header>
+  <div class="diagram-body">
+    <textarea class="diagram-source" spellcheck="false" aria-label="Diagram source"></textarea>
+    <div class="diagram-view">
+      <div class="diagram-live doc" aria-live="polite"></div>
+      <div class="diagram-status" role="status"></div>
+    </div>
+  </div>
+  <footer class="dialog-foot">
+    <button class="btn small" data-action="svg">Export SVG</button>
+    <button class="btn small" data-action="png">Export PNG</button>
+    <button class="btn small" data-action="copy">Copy as PNG</button>
+    <span class="spacer"></span>
+    <button class="btn" data-action="cancel">Cancel</button>
+    <button class="btn primary" data-action="apply" title="⌘/Ctrl+Enter">Apply</button>
+  </footer>
+</dialog>
+
+<dialog class="dialog history-dialog chrome" id="historyDialog" aria-labelledby="historyTitle">
+  <header class="dialog-head">
+    <h2 class="history-title" id="historyTitle">History</h2>
+    <button class="btn small" data-action="close">Close</button>
+  </header>
+  <div class="history-body">
+    <ul class="history-list"></ul>
+    <article class="history-preview doc"></article>
+  </div>
+  <footer class="dialog-foot">
+    <button class="btn primary" data-action="restore" disabled>Restore this version</button>
+  </footer>
+</dialog>
 
 <script type="module" src="/src/main.js"></script>
 </body>

@@ -1,19 +1,32 @@
 import { isMarkdownFile } from '../lib/files.js';
+import { canOpenWithHandle, pickFiles } from './file-access.js';
 
-/** Wires the import button, file picker and page-wide drag & drop. */
+/**
+ * Wires the import button, file picker and page-wide drag & drop. Calls onImport with
+ * [{ text, name, handle? }] for the accepted files; `handle` (Chromium) lets a file be
+ * saved back in place.
+ */
 export function initImport({ button, input, onImport, onReject }) {
-  async function handle(file) {
-    if (!file) return;
-    if (!isMarkdownFile(file)) {
-      onReject(file);
-      return;
+  async function handle(entries) {
+    const accepted = [];
+    for (const { file, handle: fileHandle } of entries) {
+      if (!isMarkdownFile(file)) {
+        onReject(file);
+        continue;
+      }
+      accepted.push({ text: await file.text(), name: file.name, handle: fileHandle });
     }
-    onImport(await file.text(), file);
+    if (accepted.length) onImport(accepted);
   }
 
-  button.addEventListener('click', () => input.click());
+  async function open() {
+    if (canOpenWithHandle()) handle(await pickFiles());
+    else input.click();
+  }
+
+  button.addEventListener('click', open);
   input.addEventListener('change', () => {
-    handle(input.files[0]);
+    handle([...input.files].map(file => ({ file })));
     input.value = '';
   });
 
@@ -35,8 +48,9 @@ export function initImport({ button, input, onImport, onReject }) {
   document.addEventListener('drop', e => {
     e.preventDefault();
     endDrag();
-    handle(e.dataTransfer.files[0]);
+    if (e.handledByEditor) return; // an image dropped on the editor is inserted there instead
+    handle([...e.dataTransfer.files].map(file => ({ file })));
   });
 
-  return { open: () => input.click() };
+  return { open };
 }

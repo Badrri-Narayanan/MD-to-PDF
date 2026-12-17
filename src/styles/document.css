@@ -1,8 +1,8 @@
 /* Document styles: shared by the preview, the downloaded PDF and print.
    The base rules are the Classic style; .style-* classes restyle on top of them. */
-.doc { font: 11.5pt/1.65 "Source Serif 4", Georgia, serif; }
+.doc { font: 11.5pt/1.65 "Source Serif 4 Variable", Georgia, serif; }
 .doc h1, .doc h2, .doc h3, .doc h4, .doc h5, .doc h6 {
-  font-family: "Inter", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  font-family: "Inter Variable", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
   line-height: 1.25; margin: 1.5em 0 .5em; letter-spacing: -.01em;
   break-after: avoid; page-break-after: avoid;
 }
@@ -12,7 +12,7 @@
 .doc > :first-child { margin-top: 0; }
 .doc a { color: #6d28d9; }
 .doc code {
-  font: .86em "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  font: .86em "JetBrains Mono Variable", ui-monospace, Menlo, Consolas, monospace;
   background: #f4f2ff; color: #4c1d95; padding: .15em .4em; border-radius: 4px;
 }
 .doc pre {
@@ -30,18 +30,97 @@
 .doc table { border-collapse: collapse; margin: 1.2em 0; break-inside: avoid; page-break-inside: avoid; font-size: .95em; }
 .doc th, .doc td { border: 1px solid #e5e7eb; padding: 7px 12px; }
 .doc th:not([align]) { text-align: left; }
-.doc th { background: #f5f3ff; font-family: "Inter", sans-serif; font-weight: 600; }
+.doc th { background: #f5f3ff; font-family: "Inter Variable", sans-serif; font-weight: 600; }
 .doc tr:nth-child(even) td { background: #fafafa; }
+.doc img.missing-image { display: inline-block; min-width: 8em; min-height: 3em; padding: .5em; border: 1px dashed #d1d5db; color: #6b7280; font-size: .85em; }
 .doc img { max-width: 100%; break-inside: avoid; page-break-inside: avoid; }
 .doc hr { border: 0; border-top: 1px solid #e5e7eb; margin: 2em 0; }
 .doc li:has(> input[type=checkbox]) { list-style: none; margin-left: -1.3em; }
 .doc input[type=checkbox] { accent-color: #7c5cff; }
 .doc .page-break, .doc .html2pdf__page-break { break-after: page; page-break-after: always; height: 0; }
+.doc figure.diagram.speaking .diagram-render { outline: 4px solid rgba(124, 92, 255, .18); border-radius: 4px; }
+@media print { .doc .diagram-error, .doc figure.diagram.stale .diagram-render { display: none; } }
+::highlight(spoken-word) { background-color: rgba(124, 92, 255, .38); color: inherit; }
 .doc .speaking {
   background: rgba(124, 92, 255, .13);
   box-shadow: 0 0 0 4px rgba(124, 92, 255, .13);
   border-radius: 3px;
 }
+
+/* Callouts: > [!NOTE] and friends */
+.doc .callout {
+  margin: 1.2em 0; padding: .7em 1em; border-left: 4px solid var(--callout); border-radius: 0 6px 6px 0;
+  background: color-mix(in srgb, var(--callout) 7%, #fff); break-inside: avoid; page-break-inside: avoid;
+}
+.doc .callout > :last-child { margin-bottom: 0; }
+.doc .callout-title {
+  margin: 0 0 .3em; font: 600 .9em "Inter Variable", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  color: var(--callout); letter-spacing: .01em;
+}
+.doc .callout-note { --callout: #0969da; }
+.doc .callout-tip { --callout: #1a7f37; }
+.doc .callout-important { --callout: #8250df; }
+.doc .callout-warning { --callout: #9a6700; }
+.doc .callout-caution { --callout: #cf222e; }
+
+/* Footnotes */
+.doc .fn-ref { font-size: .75em; line-height: 0; }
+.doc .fn-ref a { text-decoration: none; padding: 0 .1em; }
+.doc .footnotes { margin-top: 2.5em; padding-top: .8em; border-top: 1px solid #e5e7eb; font-size: .88em; color: #4b5563; }
+.doc .footnotes ol { padding-left: 1.4em; margin: 0; }
+.doc .footnotes li p { margin: .3em 0; }
+.doc .fn-back { text-decoration: none; }
+
+/* Cover page (front matter `cover: true`) */
+.doc .cover {
+  min-height: 180mm; display: flex; flex-direction: column; justify-content: center;
+  padding: 0 0 20%; break-inside: avoid; page-break-inside: avoid;
+}
+.doc .cover p { margin: 0; text-align: left; }
+.doc .cover-title { font: 700 2.6em/1.15 "Inter Variable", -apple-system, "Segoe UI", sans-serif; letter-spacing: -.02em; color: #111; }
+.doc .cover-subtitle { margin-top: .6em !important; font-size: 1.3em; color: #4b5563; }
+.doc .cover-author { margin-top: 3em !important; font-weight: 600; }
+.doc .cover-date { color: #6b7280; }
+.doc.style-academic .cover { align-items: center; }
+.doc.style-academic .cover p { text-align: center; }
+.doc.style-academic .cover-title { font-family: inherit; font-weight: 600; }
+.doc.style-minimal .cover-title { font-weight: 600; }
+
+/* Table of contents: [[toc]] */
+.doc .toc { margin: 1.5em 0 2em; }
+.doc .toc-title { font: 600 1.15em "Inter Variable", -apple-system, "Segoe UI", sans-serif; margin: 0 0 .6em; }
+.doc .toc-list { list-style: none; margin: 0; padding: 0; }
+.doc .toc-item a { display: flex; align-items: baseline; gap: .4em; color: inherit; text-decoration: none; padding: .12em 0; }
+.doc .toc-text { flex: 0 1 auto; min-width: 0; }
+.doc .toc-dots { flex: 1 1 2em; border-bottom: 1px dotted #9ca3af; transform: translateY(-.3em); }
+/* Fixed width so filling in page numbers can never move a page break */
+.doc .toc-page { flex: none; width: 2.5em; text-align: right; font-variant-numeric: tabular-nums; }
+.doc .toc-l1 { font-weight: 600; margin-top: .35em; }
+.doc .toc-l2 { padding-left: 1.2em; }
+.doc .toc-l3 { padding-left: 2.4em; font-size: .95em; }
+.doc .toc-l4, .doc .toc-l5, .doc .toc-l6 { padding-left: 3.6em; font-size: .92em; }
+
+/* Diagrams and charts (```mermaid, ```chart) */
+.doc figure.diagram { margin: 1.4em 0; text-align: center; break-inside: avoid; page-break-inside: avoid; position: relative; }
+.doc figure.diagram .diagram-src { text-align: left; }
+.doc figure.diagram:focus-visible { outline: 2px solid #7c5cff; outline-offset: 4px; border-radius: 4px; }
+.doc figure.diagram.rendered .diagram-src { display: none; }
+.doc .diagram-render svg { max-width: 100%; height: auto; max-height: 230mm; }
+.doc .diagram-render img { max-width: 100%; height: auto; }
+.doc figure.diagram.stale .diagram-render { opacity: .35; filter: grayscale(1); }
+.doc figure.diagram.pending:not(.rendered) .diagram-src { opacity: .6; }
+.doc .diagram-error {
+  margin-top: .6em; padding: .6em .8em; text-align: left; border-radius: 6px;
+  background: #fff5f5; border: 1px solid #fecaca; color: #991b1b; font-size: .85em;
+}
+.doc .diagram-error pre { margin: .3em 0 0; padding: 0; background: none; border: 0; white-space: pre-wrap; font-size: .9em; }
+.doc .diagram-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: .4em 1.2em; margin-top: .5em; font: .8em "Inter Variable", -apple-system, sans-serif; color: #4b5563; }
+.doc .diagram-legend i { display: inline-block; width: .8em; height: .8em; border-radius: 2px; margin-right: .4em; vertical-align: -.05em; }
+
+/* Math */
+.doc .math-block { margin: 1em 0; overflow-x: auto; overflow-y: hidden; break-inside: avoid; page-break-inside: avoid; }
+.doc .math:not(.rendered) { font-family: "JetBrains Mono Variable", ui-monospace, monospace; font-size: .85em; color: #6b7280; }
+.doc .katex { font-size: 1.1em; }
 
 /* GitHub: the familiar README look */
 .doc.style-github { font: 10.5pt/1.6 -apple-system, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; color: #1f2328; }
@@ -62,7 +141,7 @@
 .doc.style-github input[type=checkbox] { accent-color: #0969da; }
 
 /* Academic: paper-like, justified, numbered sections, booktabs tables */
-.doc.style-academic { font: 11.5pt/1.55 "Source Serif 4", Georgia, serif; color: #111; text-align: justify; hyphens: auto; counter-reset: h2; }
+.doc.style-academic { font: 11.5pt/1.55 "Source Serif 4 Variable", Georgia, serif; color: #111; text-align: justify; hyphens: auto; counter-reset: h2; }
 .doc.style-academic h1, .doc.style-academic h2, .doc.style-academic h3, .doc.style-academic h4 {
   font-family: inherit; text-align: left; letter-spacing: 0; border: 0; padding-bottom: 0;
 }
@@ -85,7 +164,7 @@
 .doc.style-academic input[type=checkbox] { accent-color: #1a3d7c; }
 
 /* Minimal: lots of air, almost no ornament */
-.doc.style-minimal { font: 10.5pt/1.75 "Inter", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: #27272a; }
+.doc.style-minimal { font: 10.5pt/1.75 "Inter Variable", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: #27272a; }
 .doc.style-minimal h1, .doc.style-minimal h2, .doc.style-minimal h3, .doc.style-minimal h4 {
   font-weight: 600; letter-spacing: -.02em; border: 0; padding-bottom: 0; color: #09090b;
 }
@@ -103,5 +182,5 @@
 .doc.style-minimal input[type=checkbox] { accent-color: #18181b; }
 
 /* Font setting: overrides the style's body font (Auto leaves it alone) */
-.doc.serif { font-family: "Source Serif 4", Georgia, serif; font-size: 11.5pt; }
-.doc.sans { font-family: "Inter", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 10.5pt; }
+.doc.serif { font-family: "Source Serif 4 Variable", Georgia, serif; font-size: 11.5pt; }
+.doc.sans { font-family: "Inter Variable", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 10.5pt; }
