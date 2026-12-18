@@ -71,7 +71,7 @@ slide aloud and move on when it's done.
   - **Print…**, **Markdown (.md)**, **Audio (.wav)** and **Copy share link** are in the same menu
 - **Audio (.wav)** reads the document with a neural voice ([Kokoro](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX))
   running in your browser, with a choice of six English voices and four speeds. The voice
-  (about 163 MB) is downloaded from Hugging Face the first time, after you agree; your text never
+  (about 326 MB) is downloaded from Hugging Face the first time, after you agree; your text never
   leaves the browser. It needs WebGPU (current Chrome or Edge on a computer), so it doesn't appear
   on phones or in browsers without it
 - **Read aloud** with the browser's voices: sentence by sentence, highlighting the word being

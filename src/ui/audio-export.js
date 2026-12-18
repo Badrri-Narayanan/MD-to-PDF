@@ -3,7 +3,7 @@ import { encodeWav } from '../lib/wav.js';
 import { estimateAudio, formatDuration, joinAudio, planAudio } from '../lib/audio-plan.js';
 import { downloadBlob } from './file-access.js';
 
-const MODEL_MB = 163;
+const MODEL_MB = 326;
 export const VOICES = [
   { id: 'af_heart', label: 'Heart · US English, female' },
   { id: 'af_bella', label: 'Bella · US English, female' },
