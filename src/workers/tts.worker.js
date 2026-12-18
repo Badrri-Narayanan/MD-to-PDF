@@ -18,7 +18,8 @@ self.onmessage = async ({ data }) => {
     if (data.type === 'load') {
       const files = new Map();
       tts = await KokoroTTS.from_pretrained(MODEL, {
-        dtype: 'fp16',
+        // fp32: half precision on WebGPU makes the voice sound muffled and robotic
+        dtype: 'fp32',
         device: 'webgpu',
         progress_callback: p => {
           if (p.status !== 'progress' || !p.total) return;

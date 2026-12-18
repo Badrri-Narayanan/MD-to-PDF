@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { download, openApp } from './helpers.js';
 
-// Headless Chromium has no GPU, and the real voice is a 163 MB download, so the test stands in
+// Headless Chromium has no GPU, and the real voice is a 326 MB download, so the test stands in
 // a WebGPU adapter and a worker that answers with a short tone per sentence.
 const FAKE_VOICE = () => {
   Object.defineProperty(navigator, 'gpu', { value: { requestAdapter: async () => ({}) }, configurable: true });
@@ -36,7 +36,7 @@ test('audio export reads the document into a WAV file', async ({ page }) => {
   await expect(page.locator('#exportAudioBtn')).toBeVisible();
   await page.locator('#exportAudioBtn').click();
   const dialog = page.locator('#audioDialog');
-  await expect(dialog).toContainText('163 MB');
+  await expect(dialog).toContainText('326 MB');
   await expect(dialog.locator('.audio-estimate')).toContainText('of audio');
   const file = await download(page, () => dialog.getByRole('button', { name: /save audio/ }).click());
   expect(file.name).toBe('Title.wav');
